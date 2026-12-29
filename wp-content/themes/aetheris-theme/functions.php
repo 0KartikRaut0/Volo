@@ -7,6 +7,12 @@ function aetheris_setup() {
     add_theme_support('wp-block-styles');
     add_theme_support('editor-styles');
     add_editor_style('style.css');
+
+    // Register Pattern Category
+    register_block_pattern_category(
+        'aetheris',
+        array( 'label' => __( 'Aetheris AI', 'aetheris' ) )
+    );
 }
 add_action('after_setup_theme', 'aetheris_setup');
 

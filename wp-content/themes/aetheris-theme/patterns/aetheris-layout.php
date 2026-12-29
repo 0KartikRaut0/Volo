@@ -2,7 +2,8 @@
 /**
  * Title: Aetheris AI Layout
  * Slug: aetheris/layout
- * Categories: featured
+ * Categories: aetheris, featured
+ * Description: The full bento-grid AI oriented layout for Aetheris.
  */
 ?>
 <!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"className":"aetheris-main"} -->

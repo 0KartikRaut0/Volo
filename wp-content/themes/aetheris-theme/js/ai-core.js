@@ -4,20 +4,20 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     // Initial Reveal Animations
-    gsap.from('.wp-block-group', {
+    gsap.from('.wp-block-group, .card', {
         duration: 1.2,
-        y: 50,
+        y: 40,
         opacity: 0,
         stagger: 0.1,
-        ease: 'power4.out'
+        ease: 'power3.out'
     });
 
     const nebula = document.querySelector('.aetheris-nebula');
     if (nebula) {
         gsap.to(nebula, {
-            duration: 30,
-            scale: 1.2,
-            rotate: 10,
+            duration: 40,
+            scale: 1.3,
+            rotate: 15,
             repeat: -1,
             yoyo: true,
             ease: 'sine.inOut'
@@ -25,9 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const getHueShift = (color) => {
-        if (color === '#ff4b2b') return 150; // Red
-        if (color === '#32cd32') return 90;  // Green
-        if (color === '#9d50bb') return 280; // Purple
+        const c = color.toLowerCase();
+        if (c === '#ff4b2b') return 160; // Higher rotation for red
+        if (c === '#32cd32') return 100; // Shift to green
+        if (c === '#9d50bb') return 290; // Shift to purple
         return 0;
     };
 
@@ -44,14 +45,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 aiInput.value = 'THINKING...';
                 aiInput.style.opacity = 0.5;
                 
-                gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 20px rgba(157, 80, 187, 0.4)', duration: 0.3 });
+                // Intense thinking pulse
+                gsap.to(aiBar, { 
+                    borderColor: '#9d50bb', 
+                    boxShadow: '0 0 40px rgba(157, 80, 187, 0.8)', 
+                    duration: 0.4 
+                });
 
                 try {
-                    // Check if aetherisVars is defined (WP context)
                     if (typeof aetherisVars === 'undefined') {
-                        console.error('WordPress variables (aetherisVars) missing.');
-                        aiInput.value = 'WP_CONTEXT_ERROR';
-                        return;
+                        throw new Error('WP API data missing');
                     }
 
                     const response = await fetch(aetherisVars.restUrl + '/query', {
@@ -65,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const data = await response.json();
                     
-                    // Typing Effect
+                    // Typing effect
                     aiInput.value = '';
                     aiInput.style.opacity = 1;
                     let i = 0;
@@ -73,18 +76,29 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (i < data.answer.length) {
                             aiInput.value += data.answer.charAt(i);
                             i++;
-                            setTimeout(typeText, 20);
+                            setTimeout(typeText, 15);
                         }
                     };
                     typeText();
 
-                    // Visual Feedback
+                    // VIVID VISUAL FEEDBACK
                     if (data.color) {
-                        gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 20px ${data.color}66`, duration: 0.5 });
+                        const hue = getHueShift(data.color);
+                        
+                        // Change Bar Color & Glow
+                        gsap.to(aiBar, { 
+                            borderColor: data.color, 
+                            boxShadow: `0 0 50px ${data.color}aa`, 
+                            duration: 0.8 
+                        });
+
+                        // Change Background Nebula Color (Stronger Effect)
                         if (nebula) {
                             gsap.to(nebula, { 
-                                filter: `blur(100px) hue-rotate(${getHueShift(data.color)}deg)`, 
-                                duration: 3 
+                                filter: `blur(80px) hue-rotate(${hue}deg) saturate(2)`, 
+                                opacity: 1,
+                                duration: 2.5,
+                                ease: 'power2.out'
                             });
                         }
                     }
@@ -94,23 +108,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         setTimeout(() => {
                             const target = document.querySelector(data.target);
                             if (target) {
-                                // Use GSAP ScrollTo for best cross-browser compatibility
                                 gsap.to(window, {
                                     duration: 1.5,
-                                    scrollTo: { y: target, offsetY: 150 },
-                                    ease: 'power2.inOut'
+                                    scrollTo: { y: target, offsetY: 130 },
+                                    ease: 'power3.inOut'
                                 });
                                 
+                                // Flash/Pop the target
                                 gsap.fromTo(target, 
-                                    { scale: 1 },
-                                    { scale: 1.05, duration: 0.5, yoyo: true, repeat: 1, ease: 'power1.inOut' }
+                                    { outline: `0px solid ${data.color}00` },
+                                    { outline: `4px solid ${data.color}ff`, scale: 1.04, duration: 0.5, yoyo: true, repeat: 1 }
                                 );
                             }
-                        }, 500);
+                        }, 700);
                     }
                 } catch (error) {
-                    aiInput.value = 'CONNECTION_ERROR: CORE_OFFLINE';
+                    aiInput.value = 'ERROR: RELOAD PAGE';
                     console.error('Fetch error:', error);
+                    gsap.to(aiBar, { borderColor: '#ff0000', duration: 0.5 });
                 }
             }
         });

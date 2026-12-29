@@ -42,6 +42,23 @@ function aetheris_setup() {
 </main><!-- /wp:group -->',
         )
     );
+    register_block_pattern(
+        'aetheris/services',
+        array(
+            'title'       => __( 'Aetheris Web Services', 'aetheris' ),
+            'categories'  => array( 'aetheris' ),
+            'content'     => '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"className":"aetheris-main"} --><main class="wp-block-group aetheris-main"><div class="aetheris-nebula"></div><h1 class="has-text-align-center" style="font-size:4rem">Web Services</h1><div style="height:60px" aria-hidden="true" class="wp-block-spacer"></div><div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="wp-block-group card glass"><h3>Agentic UI/UX</h3><p>Interfaces that learn and adapt to user intent in real-time. Pure glassmorphism aesthetic.</p></div></div><div class="wp-block-column"><div class="wp-block-group card glass"><h3>Vivid Performance</h3><p>Ultra-fast loading times with optimized Three.js and GSAP engines.</p></div></div></div></main><!-- /wp:group -->',
+        )
+    );
+
+    register_block_pattern(
+        'aetheris/software',
+        array(
+            'title'       => __( 'Aetheris Software Solutions', 'aetheris' ),
+            'categories'  => array( 'aetheris' ),
+            'content'     => '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"className":"aetheris-main"} --><main class="wp-block-group aetheris-main"><div class="aetheris-nebula"></div><h1 class="has-text-align-center" style="font-size:4rem">Software Solutions</h1><p class="has-text-align-center" style="font-size:1.2rem">Empowering the next generation of digital infrastructure through autonomous neural agents.</p><div style="height:60px" aria-hidden="true" class="wp-block-spacer"></div><div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="wp-block-group card glass"><h3>Multi-Agent Systems</h3><p>Distributed intelligence that coordinates complex workflows across global networks.</p></div></div><div class="wp-block-column"><div class="wp-block-group card glass"><h3>Neural APIs</h3><p>Low-latency gateways to advanced LLM processing for enterprise-scale integration.</p></div></div></div></main><!-- /wp:group -->',
+        )
+    );
 }
 add_action('after_setup_theme', 'aetheris_setup');
 

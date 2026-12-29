@@ -9,11 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
         y: 50,
         opacity: 0,
         stagger: 0.1,
-        ease: 'power4.out',
-        backdropFilter: 'blur(0px)'
+        ease: 'power4.out'
     });
 
-    // Nebula Drift Animation
     const nebula = document.querySelector('.aetheris-nebula');
     if (nebula) {
         gsap.to(nebula, {
@@ -26,19 +24,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Helper: Simple Hue Shift Approximation for Neon Colors
     const getHueShift = (color) => {
-        if (color === '#ff4b2b') return 150; // Red shift
-        if (color === '#32cd32') return 90;  // Green shift
-        if (color === '#9d50bb') return 280; // Purple shift
-        return 0; // Default Blue
+        if (color === '#ff4b2b') return 150; // Red
+        if (color === '#32cd32') return 90;  // Green
+        if (color === '#9d50bb') return 280; // Purple
+        return 0;
     };
 
-    // AI Command Bar Logic
     const aiInput = document.querySelector('.ai-command-bar input');
     const aiBar = document.querySelector('.ai-command-bar');
     
-    if (aiInput) {
+    if (aiInput && aiBar) {
         aiInput.addEventListener('keypress', async (e) => {
             if (e.key === 'Enter') {
                 const query = aiInput.value;
@@ -48,10 +44,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 aiInput.value = 'THINKING...';
                 aiInput.style.opacity = 0.5;
                 
-                // Visual Pulse
                 gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 20px rgba(157, 80, 187, 0.4)', duration: 0.3 });
 
                 try {
+                    // Check if aetherisVars is defined (WP context)
+                    if (typeof aetherisVars === 'undefined') {
+                        console.error('WordPress variables (aetherisVars) missing.');
+                        aiInput.value = 'WP_CONTEXT_ERROR';
+                        return;
+                    }
+
                     const response = await fetch(aetherisVars.restUrl + '/query', {
                         method: 'POST',
                         headers: {
@@ -87,26 +89,28 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    // Agentic Action: Scroll & Highlight
+                    // Agentic Action
                     if (data.action === 'scroll_to') {
                         setTimeout(() => {
                             const target = document.querySelector(data.target);
                             if (target) {
-                                window.scrollTo({
-                                    top: target.offsetTop - 100,
-                                    behavior: 'smooth'
+                                // Use GSAP ScrollTo for best cross-browser compatibility
+                                gsap.to(window, {
+                                    duration: 1.5,
+                                    scrollTo: { y: target, offsetY: 150 },
+                                    ease: 'power2.inOut'
                                 });
-                                // Pop the target
+                                
                                 gsap.fromTo(target, 
-                                    { scale: 1, boxShadow: '0 0 0px transparent' },
-                                    { scale: 1.02, boxShadow: `0 0 30px ${data.color || '#00d2ff'}33`, duration: 0.5, yoyo: true, repeat: 1 }
+                                    { scale: 1 },
+                                    { scale: 1.05, duration: 0.5, yoyo: true, repeat: 1, ease: 'power1.inOut' }
                                 );
                             }
                         }, 500);
                     }
                 } catch (error) {
                     aiInput.value = 'CONNECTION_ERROR: CORE_OFFLINE';
-                    console.error(error);
+                    console.error('Fetch error:', error);
                 }
             }
         });

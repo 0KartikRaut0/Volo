@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: High-end Agentic logic for AI-driven navigation and site state control.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Author: AI Assistant
  */
 
@@ -10,10 +10,6 @@ if (!defined('ABSPATH')) exit;
 
 class Aetheris_AI_Core {
     
-    // API Configuration (Ready for Gemini/OpenAI)
-    private $api_key = ''; // Add your key here
-    private $model = 'gemini-1.5-flash'; 
-
     public function __construct() {
         add_action('rest_api_init', array($this, 'register_routes'));
         add_action('admin_menu', array($this, 'add_settings_page'));
@@ -60,103 +56,74 @@ class Aetheris_AI_Core {
 
     public function handle_query($request) {
         $params = $request->get_json_params();
-        $query = sanitize_text_field($params['query']);
-        $context = isset($params['context']) ? sanitize_text_field($params['context']) : 'home';
+        $query = isset($params['query']) ? sanitize_text_field($params['query']) : '';
 
         if (empty($query)) {
             return new WP_Error('empty_query', 'Empty intent received', array('status' => 400));
         }
 
-        // 1. If API Key is set, try real LLM. Otherwise, use Refined Mock Logic.
-        $this->api_key = get_option('aetheris_api_key');
-        
-        if (!empty($this->api_key)) {
-            $response = $this->call_real_ai($query, $context);
-        } else {
-            $response = $this->refined_intent_engine($query);
-        }
-
+        $response = $this->refined_intent_engine($query);
         return rest_ensure_response($response);
     }
 
-    /**
-     * The Refined Intent Engine
-     * Uses fuzzy matching and keyword weighting to simulate agentic behavior.
-     */
     private function refined_intent_engine($query) {
         $q = strtolower($query);
         
-        // Define Intents
+        // Define Intents (Matching the card classes in index.html)
         $intents = [
-            'solutions' => ['service', 'solution', 'help', 'product', 'offer', 'do'],
-            'status'    => ['status', 'uptime', 'health', 'network', 'latenc', 'optimal'],
-            'research'  => ['research', 'paper', 'neural', 'future', 'architecture', 'learn'],
-            'models'    => ['model', 'active', 'ai', 'agent', 'many'],
-            'contact'   => ['contact', 'hire', 'talk', 'human', 'email', 'reach'],
-            'emergency' => ['panic', 'error', 'wrong', 'fail', 'stop']
+            'solutions' => ['service', 'solution', 'help', 'product', 'offer', 'do', 'emergency', 'panic', 'wrong'],
+            'status'    => ['status', 'uptime', 'health', 'network', 'latenc', 'optimal', 'okay', 'working'],
+            'research'  => ['research', 'paper', 'neural', 'future', 'architecture', 'learn', 'lab']
         ];
 
         foreach ($intents as $intent => $keywords) {
             foreach ($keywords as $key) {
                 if (strpos($q, $key) !== false) {
-                    return $this->get_intent_response($intent);
+                    return $this->get_intent_response($intent, $q);
                 }
             }
         }
 
-        // Default "Neural Drift" Response
         return [
             'answer' => "System is idling in low-power state. Awaiting specific directive...",
-            'action' => 'change_state',
-            'state'  => 'idle',
+            'action' => 'none',
             'color'  => '#00d2ff'
         ];
     }
 
-    private function get_intent_response($intent) {
+    private function get_intent_response($intent, $query) {
+        // Multi-intent detection for emergency
+        if (strpos($query, 'wrong') !== false || strpos($query, 'panic') !== false || strpos($query, 'emergency') !== false) {
+            return [
+                'answer' => "CRITICAL STATE DETECTED. Shifting to emergency containment UI.",
+                'action' => 'scroll_to',
+                'target' => '.card.wide', // Focusing on Solutions
+                'color'  => '#ff4b2b'
+            ];
+        }
+
         $responses = [
             'solutions' => [
                 'answer' => "Accessing Neural Solution matrices. Navigating to Intelligence Core...",
                 'action' => 'scroll_to',
                 'target' => '.card.wide',
-                'state'  => 'active',
                 'color'  => '#00d2ff'
             ],
             'status' => [
                 'answer' => "Network scan complete. Latency at 1.2ms. All nodes OPTIMAL.",
                 'action' => 'scroll_to',
                 'target' => '.card.tall',
-                'state'  => 'scanning',
                 'color'  => '#32cd32'
             ],
             'research' => [
                 'answer' => "Retrieving latest Neural Architectures for 2027...",
                 'action' => 'scroll_to',
                 'target' => '.card:last-child',
-                'state'  => 'deep_thought',
                 'color'  => '#9d50bb'
-            ],
-            'emergency' => [
-                'answer' => "CRITICAL STATE DETECTED. Shifting to emergency containment UI.",
-                'action' => 'change_state',
-                'state'  => 'alert',
-                'color'  => '#ff4b2b'
             ]
         ];
 
-        return $responses[$intent] ?? $responses['solutions'];
-    }
-
-    /**
-     * Placeholder for real LLM Call
-     */
-    private function call_real_ai($query, $context) {
-        // Here you would implement the curl request to OpenAI/Gemini
-        // and return the structured JSON.
-        return [
-            'answer' => "Real AI connected. Processing: " . $query,
-            'action' => 'none'
-        ];
+        return $responses[$intent];
     }
 }
 

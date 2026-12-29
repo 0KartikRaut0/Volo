@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Demo Importer
  * Description: Full portfolio demo — pages, media, videos, projects, and blog posts (swap dummy data for real).
- * Version: 2.5.6
+ * Version: 2.5.7
  * Author: AI Assistant
  */
 

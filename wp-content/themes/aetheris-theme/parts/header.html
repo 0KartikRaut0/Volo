@@ -1,8 +1,13 @@
 <!-- wp:group {"tagName":"header","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"nowrap","verticalAlignment":"center"},"className":"aetheris-header glass"} -->
 <header class="wp-block-group aetheris-header glass">
-    <!-- wp:site-title {"style":{"typography":{"fontWeight":"700","letterSpacing":"2px","fontSize":"1rem"}}} /-->
-    <!-- wp:shortcode -->
-    [aetheris_menu]
-    <!-- /wp:shortcode -->
+	<!-- wp:group {"className":"aetheris-brand","layout":{"type":"flex","orientation":"vertical","flexWrap":"nowrap"}} -->
+	<div class="wp-block-group aetheris-brand">
+		<!-- wp:site-title {"style":{"typography":{"fontWeight":"700","letterSpacing":"2px","fontSize":"1rem","lineHeight":"1.2","textTransform":"uppercase"}}} /-->
+		<!-- wp:site-tagline {"style":{"typography":{"fontSize":"0.65rem","lineHeight":"1.35","letterSpacing":"0.04em","fontWeight":"400"}},"className":"aetheris-brand-tagline"} /-->
+	</div>
+	<!-- /wp:group -->
+	<!-- wp:shortcode -->
+	[aetheris_menu]
+	<!-- /wp:shortcode -->
 </header>
 <!-- /wp:group -->

@@ -39,6 +39,7 @@ class Aetheris_Demo_Import {
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
+        $this->refresh_site_branding();
 
         flush_rewrite_rules();
         update_option('aetheris_demo_imported', time());
@@ -425,6 +426,11 @@ class Aetheris_Demo_Import {
             }
         }
         $this->log[] = 'Services hub and detail pages updated.';
+    }
+
+    private function refresh_site_branding() {
+        update_option( 'blogdescription', 'Custom software & AI-powered websites' );
+        $this->log[] = 'Site tagline set for header wordmark (Settings → General).';
     }
 
     private function refresh_legal_pages( $map ) {

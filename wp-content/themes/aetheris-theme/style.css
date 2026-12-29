@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.5.0
+Version: 3.5.2
 Author: AI Assistant
 */
 
@@ -10,6 +10,8 @@ Author: AI Assistant
     --accent: #00d2ff;
     --glass-bg: rgba(255, 255, 255, 0.03);
     --glass-border: rgba(255, 255, 255, 0.1);
+    /* Fixed header: top 20px + pill height — keep content tight underneath */
+    --aetheris-header-clear: 46px;
 }
 
 /* Core Layout */
@@ -21,11 +23,29 @@ body {
 
 .aetheris-main {
     min-height: 100vh;
-    padding: 68px 20px 48px;
+    padding: calc(20px + var(--aetheris-header-clear)) 20px 48px;
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
+}
+
+/* Template main + page content both use .aetheris-main — drop duplicate top padding */
+.aetheris-main .aetheris-main {
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    min-height: 0;
+    width: 100%;
+}
+
+.aetheris-main .wp-block-post-content {
+    width: 100%;
+    margin-block-start: 0 !important;
+}
+
+.aetheris-main .wp-block-post-content > .aetheris-main {
+    padding-top: 0 !important;
 }
 
 /* Header — single row, aligned; submenu drops below */
@@ -71,6 +91,17 @@ body {
     position: relative;
 }
 
+/* Hover bridge so submenu stays open while moving the pointer */
+.aetheris-nav-list > li.menu-item-has-children::after {
+    content: '';
+    position: absolute;
+    left: -8px;
+    right: -8px;
+    top: 100%;
+    height: 18px;
+    z-index: 1999;
+}
+
 .aetheris-header a,
 .aetheris-nav-list a {
     color: white;
@@ -82,25 +113,43 @@ body {
 }
 
 .aetheris-nav-list .sub-menu {
-    display: none;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
     position: absolute;
-    top: calc(100% + 12px);
+    top: 100%;
     left: 50%;
-    transform: translateX(-50%);
-    min-width: 200px;
+    transform: translateX(-50%) translateY(6px);
+    min-width: 220px;
     margin: 0;
-    padding: 12px 0;
+    padding: 10px 0;
     list-style: none;
-    background: rgba(8, 8, 20, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(8, 8, 20, 0.97);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
     z-index: 2000;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
 }
 
 .aetheris-nav-list li:hover > .sub-menu,
-.aetheris-nav-list li:focus-within > .sub-menu {
-    display: block;
+.aetheris-nav-list li:focus-within > .sub-menu,
+.aetheris-nav-list li.is-open > .sub-menu {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+
+.aetheris-nav-list > li.menu-item-has-children > a {
+    padding-bottom: 4px;
+}
+
+.aetheris-nav-list > li.menu-item-has-children > a::after {
+    content: '▾';
+    margin-left: 4px;
+    font-size: 0.55rem;
+    opacity: 0.65;
 }
 
 .aetheris-nav-list .sub-menu a {
@@ -178,12 +227,12 @@ body {
 .ai-command-bar-container {
     width: 100%;
     max-width: 850px;
-    margin: 0 0 18px !important;
+    margin: 0 0 12px !important;
     position: relative;
 }
 
 .ai-command-bar {
-    padding: 15px 35px !important;
+    padding: 12px 28px !important;
     border-radius: 100px !important;
     display: flex;
     align-items: center;
@@ -328,6 +377,28 @@ body {
     .home-mosaic { grid-template-columns: 1fr; }
     .card-span-3, .card-span-4, .card-span-5, .card-span-6, .card-span-7, .card-span-8, .card-span-12 { grid-column: span 1; }
     .aetheris-nav-list { flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+    .aetheris-nav-list > li.menu-item-has-children::after {
+        display: none;
+    }
+    .aetheris-nav-list .sub-menu {
+        position: static;
+        transform: none;
+        visibility: hidden;
+        opacity: 1;
+        display: none;
+        margin-top: 8px;
+        width: 100%;
+        box-shadow: none;
+    }
+    .aetheris-nav-list li.is-open > .sub-menu {
+        display: block;
+        visibility: visible;
+        pointer-events: auto;
+    }
+    .work-case--reverse .work-case-visual,
+    .work-case--reverse .work-case-story {
+        order: unset;
+    }
 }
 
 .card-accent {
@@ -1110,6 +1181,90 @@ body {
 }
 
 .card-span-4.contact-map-teaser {
+    width: 100%;
+    max-width: 1100px;
+}
+
+/* Client work / testimonials page */
+.work-case-list {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-bottom: 40px;
+}
+
+.work-case {
+    width: 100%;
+}
+
+.work-case-title {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+}
+
+.work-case-summary {
+    opacity: 0.85;
+    line-height: 1.55;
+    margin: 0 0 16px;
+}
+
+.client-quote {
+    margin: 0 0 16px;
+    padding: 16px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.client-quote p {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0 0 12px;
+    font-style: italic;
+}
+
+.client-quote cite {
+    font-style: normal;
+    font-weight: 700;
+    display: block;
+    color: var(--accent);
+}
+
+.client-quote footer span {
+    display: block;
+    font-size: 0.8rem;
+    opacity: 0.75;
+    margin-top: 4px;
+}
+
+.work-case-metrics {
+    margin-bottom: 12px;
+}
+
+.work-case--reverse .work-case-visual {
+    order: 2;
+}
+
+.work-case--reverse .work-case-story {
+    order: 1;
+}
+
+.work-voice-card {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.work-voice-card footer {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.work-archive-cta {
     width: 100%;
     max-width: 1100px;
 }

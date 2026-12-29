@@ -1,9 +1,43 @@
 /**
  * Aetheris AI Core Interactions
- * Version 4.2.0: Stack, testimonials, contact form, deep-link prompts
+ * Version 4.3.0: Nav submenu bridge + click toggle
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Nav: click/tap submenus (Company # links, mobile)
+    const navParents = document.querySelectorAll('.aetheris-nav-list > li.menu-item-has-children');
+    navParents.forEach((li) => {
+        const link = li.querySelector(':scope > a');
+        if (!link) return;
+        link.setAttribute('aria-haspopup', 'true');
+        link.setAttribute('aria-expanded', 'false');
+        link.addEventListener('click', (e) => {
+            const href = link.getAttribute('href') || '';
+            const isPlaceholder = href === '#' || href.endsWith('#');
+            const narrow = window.matchMedia('(max-width: 900px)').matches;
+            if (!isPlaceholder && !narrow) return;
+            e.preventDefault();
+            const wasOpen = li.classList.contains('is-open');
+            navParents.forEach((other) => {
+                if (other !== li) {
+                    other.classList.remove('is-open');
+                    const a = other.querySelector(':scope > a');
+                    if (a) a.setAttribute('aria-expanded', 'false');
+                }
+            });
+            li.classList.toggle('is-open', !wasOpen);
+            link.setAttribute('aria-expanded', String(!wasOpen));
+        });
+    });
+    document.addEventListener('click', (e) => {
+        if (!e.target.closest('.aetheris-nav')) {
+            navParents.forEach((li) => {
+                li.classList.remove('is-open');
+                const a = li.querySelector(':scope > a');
+                if (a) a.setAttribute('aria-expanded', 'false');
+            });
+        }
+    });
     // 0. Safety: Check if Control Center variables exist
     const control = window.aetherisControl || { showLog: true, voiceEnabled: true, colorShiftEnabled: true };
 

@@ -29,6 +29,7 @@ class Aetheris_Demo_Import {
         $this->create_classic_menu( $page_map );
         $this->refresh_home_page( $page_map );
         $this->refresh_contact_page( $page_map );
+        $this->refresh_work_page( $page_map );
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
@@ -210,10 +211,9 @@ class Aetheris_Demo_Import {
         );
 
         $portfolio_page = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Client work</h1>
-<p class="has-text-align-center">Representative projects across finance, retail, health, and B2B SaaS.</p>
-' . $this->portfolio_grid_preview() . '
-<p class="has-text-align-center"><a href="' . esc_url( home_url( '/portfolio/' ) ) . '">View full project archive →</a></p>'
+            function_exists( 'aetheris_work_sections_html' )
+                ? aetheris_work_sections_html()
+                : '<h1>Client work</h1>'
         );
 
         $pricing = $this->wrap_main(
@@ -393,6 +393,24 @@ class Aetheris_Demo_Import {
             return;
         }
         $this->log[] = 'Contact page upgraded with form and rich layout.';
+    }
+
+    private function refresh_work_page( $map ) {
+        if ( empty( $map['work'] ) || ! function_exists( 'aetheris_work_sections_html' ) ) {
+            return;
+        }
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['work'],
+                'post_content' => $this->wrap_main( aetheris_work_sections_html() ),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'Work page refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'Work page updated with client quotes and case studies.';
     }
 
     private function portfolio_grid_preview() {

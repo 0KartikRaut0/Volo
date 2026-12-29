@@ -80,13 +80,21 @@ class Aetheris_AI_Core {
             'reasoning' => ['Initializing heuristic scan...', 'Broadcasting intent to neural nodes...']
         ];
 
-        // Portfolio
-        if (strpos($q, 'portfolio') !== false || strpos($q, 'work') !== false || strpos($q, 'project') !== false) {
-            $res['answer'] = "Opening portfolio archive…";
+        // Client work (quotes & case studies page)
+        if ( strpos( $q, 'client' ) !== false && ( strpos( $q, 'work' ) !== false || strpos( $q, 'said' ) !== false ) ) {
+            $res['answer'] = 'Loading client stories and testimonials…';
             $res['action'] = 'navigate';
-            $res['url'] = home_url('/portfolio/');
+            $res['url'] = home_url( '/work/' );
             $res['color'] = '#9d50bb';
-            array_push($res['reasoning'], 'Intent: PORTFOLIO', 'Routing to /portfolio/');
+            array_push( $res['reasoning'], 'Intent: CLIENT_WORK', 'Routing to /work/' );
+        }
+        // Portfolio archive
+        elseif ( strpos( $q, 'portfolio' ) !== false || strpos( $q, 'work' ) !== false || strpos( $q, 'project' ) !== false ) {
+            $res['answer'] = strpos( $q, 'archive' ) !== false ? 'Opening portfolio archive…' : 'Opening client work…';
+            $res['action'] = 'navigate';
+            $res['url'] = strpos( $q, 'archive' ) !== false ? home_url( '/portfolio/' ) : home_url( '/work/' );
+            $res['color'] = '#9d50bb';
+            array_push( $res['reasoning'], 'Intent: PORTFOLIO', 'Routing to work or archive' );
         }
         // About
         elseif (strpos($q, 'about') !== false || strpos($q, 'who') !== false) {

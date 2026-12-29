@@ -1,11 +1,12 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.5.0
+ * Version: 3.5.2
  */
 
 require_once get_template_directory() . '/inc/aetheris-home-layout.php';
 require_once get_template_directory() . '/inc/aetheris-contact-layout.php';
+require_once get_template_directory() . '/inc/aetheris-work-layout.php';
 
 function aetheris_setup() {
     add_theme_support('wp-block-styles');
@@ -35,12 +36,12 @@ add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.5.0');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.5.2');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
     
-    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.5.0', true);
+    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.5.1', true);
     
     wp_localize_script('aetheris-ai-core', 'aetherisVars', array(
         'restUrl' => esc_url_raw(rest_url('aetheris/v1')),

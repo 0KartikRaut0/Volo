@@ -1,0 +1,116 @@
+/*
+Theme Name: Aetheris AI
+Theme URI: https://example.com/aetheris
+Author: AI Assistant
+Description: A non-traditional, AI-oriented WordPress block theme with glassmorphism and bento grids.
+Version: 1.0.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: aetheris
+*/
+
+/* Core Layout */
+body {
+    overflow-x: hidden;
+}
+
+.aetheris-main {
+    min-height: 100vh;
+    padding: 60px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+/* Nebula Background */
+.aetheris-nebula {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--wp--preset--gradient--ai-gradient);
+    filter: blur(100px);
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* Glassmorphism */
+.glass {
+    background: var(--wp--custom--glass--background) !important;
+    backdrop-filter: blur(var(--wp--custom--glass--blur)) !important;
+    border: 1px solid var(--wp--custom--glass--border) !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* AI Command Bar */
+.ai-command-bar-container {
+    width: 100%;
+    max-width: 600px;
+    margin-bottom: 80px !important;
+}
+
+.ai-command-bar {
+    padding: 20px 30px !important;
+    border-radius: 20px !important;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--wp--preset--color--accent) !important;
+}
+
+.ai-command-bar .icon {
+    color: var(--wp--preset--color--accent);
+    margin-right: 15px;
+    font-size: 1.2rem;
+}
+
+.ai-command-bar input {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    width: 100%;
+    outline: none;
+}
+
+/* Bento Grid */
+.bento-grid, .bento-grid-row-2 {
+    width: 100%;
+    max-width: 1100px;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
+}
+
+.card {
+    padding: 30px !important;
+    height: 100%;
+    transition: transform 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card h3 {
+    margin-top: 0 !important;
+    font-size: 0.8rem !important;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--wp--preset--color--accent);
+}
+
+.stat-glow {
+    font-size: 3rem !important;
+    font-weight: 800;
+    margin: 10px 0 !important;
+    background: linear-gradient(to right, var(--wp--preset--color--accent), var(--wp--preset--color--vivid-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-glow-small {
+    font-size: 2rem !important;
+    font-weight: 700;
+    color: var(--wp--preset--color--accent);
+}

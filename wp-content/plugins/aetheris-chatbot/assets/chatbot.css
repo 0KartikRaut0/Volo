@@ -3,11 +3,10 @@
 	bottom: 24px;
 	z-index: 99990;
 	display: flex;
-	flex-direction: column;
+	flex-direction: column-reverse;
 	align-items: flex-end;
 	gap: 12px;
 	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-	pointer-events: none;
 }
 
 .aetheris-chatbot.is-left {
@@ -19,24 +18,22 @@
 	right: 24px;
 }
 
-.aetheris-chatbot-panel,
-.aetheris-chatbot-launcher {
-	pointer-events: auto;
-}
-
 .aetheris-chatbot-launcher {
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
 	padding: 12px 18px;
 	border-radius: 100px;
-	border: 1px solid rgba(0, 210, 255, 0.35);
-	background: rgba(3, 0, 20, 0.85);
+	border: 1px solid rgba(0, 210, 255, 0.35) !important;
+	background: rgba(3, 0, 20, 0.92) !important;
 	backdrop-filter: blur(20px);
 	color: #fff;
 	cursor: pointer;
 	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
 	transition: transform 0.2s ease, box-shadow 0.2s ease;
+	position: relative;
+	z-index: 2;
+	font: inherit;
 }
 
 .aetheris-chatbot-launcher:hover {
@@ -60,11 +57,17 @@
 	display: flex;
 	flex-direction: column;
 	border-radius: 20px;
-	border: 1px solid rgba(255, 255, 255, 0.12);
-	background: rgba(3, 0, 20, 0.92);
+	border: 1px solid rgba(255, 255, 255, 0.12) !important;
+	background: rgba(3, 0, 20, 0.92) !important;
 	backdrop-filter: blur(24px);
 	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
 	overflow: hidden;
+	position: relative;
+	z-index: 3;
+}
+
+.aetheris-chatbot-panel[hidden] {
+	display: none !important;
 }
 
 .aetheris-chatbot-header {
@@ -145,6 +148,13 @@
 	background: rgba(157, 80, 187, 0.12);
 	color: #fff;
 	cursor: pointer;
+	font: inherit;
+	pointer-events: auto;
+}
+
+.aetheris-chatbot-panel button,
+.aetheris-chatbot-panel input {
+	pointer-events: auto;
 }
 
 .aetheris-chatbot-form {

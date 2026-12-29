@@ -23,6 +23,7 @@ function aetheris_atmosphere_defaults() {
 		'loader_show_wordmark'    => 1,
 		'loader_show_tagline'     => 1,
 		'loader_show_percent'     => 1,
+		'loader_when'             => 'session',
 		'company_image_id'        => 0,
 		'site_bg_enabled'         => 0,
 		'site_bg_opacity'         => 0.14,
@@ -78,6 +79,7 @@ function aetheris_sanitize_atmosphere_settings( $input ) {
 		'loader_show_wordmark'   => empty( $input['loader_show_wordmark'] ) ? 0 : 1,
 		'loader_show_tagline'    => empty( $input['loader_show_tagline'] ) ? 0 : 1,
 		'loader_show_percent'    => empty( $input['loader_show_percent'] ) ? 0 : 1,
+		'loader_when'            => aetheris_sanitize_loader_when( $input['loader_when'] ?? $d['loader_when'] ),
 		'company_image_id'       => isset( $input['company_image_id'] ) ? absint( $input['company_image_id'] ) : 0,
 		'site_bg_enabled'        => empty( $input['site_bg_enabled'] ) ? 0 : 1,
 		'site_bg_opacity'        => aetheris_branding_sanitize_opacity( $input['site_bg_opacity'] ?? $d['site_bg_opacity'] ),
@@ -100,6 +102,15 @@ function aetheris_atmosphere_register_settings() {
 	);
 }
 add_action( 'admin_init', 'aetheris_atmosphere_register_settings' );
+
+/**
+ * @param mixed $value Raw.
+ */
+function aetheris_sanitize_loader_when( $value ) {
+	$allowed = array( 'session', 'every_page' );
+	$value   = is_string( $value ) ? sanitize_key( $value ) : 'session';
+	return in_array( $value, $allowed, true ) ? $value : 'session';
+}
 
 function aetheris_atmosphere_handle_reset() {
 	if ( ! current_user_can( 'manage_options' ) ) {
@@ -241,13 +252,16 @@ function aetheris_render_atmosphere_markup() {
 
 	$style .= sprintf( '--aetheris-loader-fade:%dms;', (int) $a['loader_fade_ms'] );
 
+	$when = aetheris_sanitize_loader_when( $a['loader_when'] ?? 'session' );
+
 	printf(
-		'<div id="aetheris-site-loader" class="aetheris-site-loader aetheris-site-loader--shape-%1$s" style="%2$s" data-min-ms="%3$d" data-fade-ms="%4$d" data-show-percent="%5$d" role="status" aria-live="polite" aria-label="%6$s">',
+		'<div id="aetheris-site-loader" class="aetheris-site-loader aetheris-site-loader--shape-%1$s" style="%2$s" data-min-ms="%3$d" data-fade-ms="%4$d" data-show-percent="%5$d" data-when="%6$s" role="status" aria-live="polite" aria-label="%7$s">',
 		esc_attr( $shape ),
 		esc_attr( $style ),
 		(int) $a['loader_min_ms'],
 		(int) $a['loader_fade_ms'],
 		(int) $a['loader_show_percent'],
+		esc_attr( $when ),
 		esc_attr__( 'Loading site', 'aetheris' )
 	);
 
@@ -271,6 +285,21 @@ function aetheris_render_atmosphere_markup() {
 add_action( 'wp_body_open', 'aetheris_render_atmosphere_markup', 1 );
 add_action( 'wp_footer', 'aetheris_render_atmosphere_markup', 1 );
 
+/**
+ * Hide loader before paint when visitor already saw it this browser session.
+ */
+function aetheris_loader_session_skip_head() {
+	if ( is_admin() || wp_doing_ajax() || wp_is_json_request() ) {
+		return;
+	}
+	$a = aetheris_get_atmosphere();
+	if ( empty( $a['loader_enabled'] ) || 'session' !== aetheris_sanitize_loader_when( $a['loader_when'] ?? 'session' ) ) {
+		return;
+	}
+	echo "<script>try{if(sessionStorage.getItem('aetheris_loader_done')==='1'){document.documentElement.classList.add('aetheris-loader-skip');}}catch(e){}</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+}
+add_action( 'wp_head', 'aetheris_loader_session_skip_head', 0 );
+
 function aetheris_atmosphere_scripts() {
 	if ( is_admin() ) {
 		return;
@@ -287,7 +316,7 @@ function aetheris_atmosphere_scripts() {
 		'aetheris-site-loader',
 		get_template_directory_uri() . '/js/site-loader.js',
 		array(),
-		'3.8.2',
+		'3.8.4',
 		true
 	);
 }
@@ -309,10 +338,21 @@ function aetheris_cc_render_loader_panel() {
 
 	<div class="aetheris-cc-callout">Background photo on the loader uses your <strong>Background</strong> tab image (upload there first). Adjust how strong it appears under “Image strength” below.</div>
 
-	<?php aetheris_cc_card_open( 'Turn loader on', 'Visitors see this once per page load until the site is ready.' ); ?>
+	<?php aetheris_cc_card_open( 'Turn loader on', 'Choose when the splash appears — not on every menu click unless you want that.' ); ?>
 		<tr>
 			<th scope="row">Enable opening loader</th>
 			<td><label><input type="checkbox" name="<?php echo esc_attr( $prefix ); ?>[loader_enabled]" value="1" <?php checked( $a['loader_enabled'], 1 ); ?> /> Show splash screen</label></td>
+		</tr>
+		<tr>
+			<th scope="row">When to show</th>
+			<td>
+				<?php $when = aetheris_sanitize_loader_when( $a['loader_when'] ?? 'session' ); ?>
+				<select name="<?php echo esc_attr( $prefix ); ?>[loader_when]" class="aetheris-cc-select">
+					<option value="session" <?php selected( $when, 'session' ); ?>>First visit this session — once until the tab or browser is closed</option>
+					<option value="every_page" <?php selected( $when, 'every_page' ); ?>>Every page — each time someone opens a new page on your site</option>
+				</select>
+				<p class="description">“First visit” uses the browser tab session, so normal in-site navigation won’t show the loader again.</p>
+			</td>
 		</tr>
 		<tr>
 			<th scope="row">Loader duration</th>

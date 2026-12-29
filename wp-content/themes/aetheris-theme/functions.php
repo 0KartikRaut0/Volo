@@ -1,7 +1,7 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.8.3
+ * Version: 3.8.4
  */
 
 require_once get_template_directory() . '/inc/aetheris-home-layout.php';
@@ -79,7 +79,7 @@ add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.8.3');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.8.4');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);

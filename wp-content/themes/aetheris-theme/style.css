@@ -2013,6 +2013,10 @@ body {
 }
 
 /* Site loader (Control Center) */
+html.aetheris-loader-skip #aetheris-site-loader {
+    display: none !important;
+}
+
 html.aetheris-loader-active {
     overflow: hidden;
 }

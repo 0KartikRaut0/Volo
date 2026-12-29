@@ -6,6 +6,38 @@
 		return;
 	}
 
+	var when = loader.getAttribute('data-when') || 'session';
+	var storageKey = 'aetheris_loader_done';
+
+	function sessionAlreadyShown() {
+		if (when === 'every_page') {
+			return false;
+		}
+		try {
+			return sessionStorage.getItem(storageKey) === '1';
+		} catch (e) {
+			return false;
+		}
+	}
+
+	function markSessionShown() {
+		if (when === 'every_page') {
+			return;
+		}
+		try {
+			sessionStorage.setItem(storageKey, '1');
+		} catch (e) {
+			/* ignore */
+		}
+	}
+
+	if (sessionAlreadyShown()) {
+		loader.remove();
+		document.documentElement.classList.remove('aetheris-loader-skip');
+		return;
+	}
+
+	document.documentElement.classList.remove('aetheris-loader-skip');
 	document.documentElement.classList.add('aetheris-loader-active');
 
 	var minMs = parseInt(loader.getAttribute('data-min-ms'), 10) || 1400;
@@ -54,6 +86,7 @@
 			window.cancelAnimationFrame(rafId);
 		}
 		setProgress(100);
+		markSessionShown();
 		loader.classList.add('is-hiding');
 		window.setTimeout(function () {
 			loader.remove();

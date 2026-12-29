@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Chatbot
  * Description: Floating site chat — uses the same AI brain as the command bar (Aetheris Core + optional Gemini).
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AI Assistant
  * Requires Plugins: aetheris-core
  */
@@ -18,7 +18,8 @@ class Aetheris_Chatbot {
 	public function __construct() {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'wp_footer', array( $this, 'render_widget' ), 50 );
+		// Before wp_print_footer_scripts (priority 20) so chatbot.js finds the DOM.
+		add_action( 'wp_footer', array( $this, 'render_widget' ), 5 );
 		add_action( 'aetheris_control_center_after_experience', array( $this, 'render_control_center' ) );
 	}
 
@@ -85,13 +86,13 @@ class Aetheris_Chatbot {
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.css', __FILE__ ),
 			array(),
-			'1.0.0'
+			'1.0.1'
 		);
 		wp_enqueue_script(
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.js', __FILE__ ),
 			array(),
-			'1.0.0',
+			'1.0.1',
 			true
 		);
 		wp_localize_script(
@@ -125,8 +126,12 @@ class Aetheris_Chatbot {
 		$s   = self::get_settings();
 		$pos = 'left' === $s['position'] ? 'is-left' : 'is-right';
 		?>
-		<div id="aetheris-chatbot" class="aetheris-chatbot glass <?php echo esc_attr( $pos ); ?>" aria-live="polite">
-			<div class="aetheris-chatbot-panel" id="aetheris-chatbot-panel" role="dialog" aria-label="<?php echo esc_attr( $s['title'] ); ?>" hidden>
+		<div id="aetheris-chatbot" class="aetheris-chatbot <?php echo esc_attr( $pos ); ?>" aria-live="polite">
+			<button type="button" class="aetheris-chatbot-launcher glass" id="aetheris-chatbot-launcher" aria-expanded="false" aria-controls="aetheris-chatbot-panel">
+				<span class="aetheris-chatbot-launcher-icon" aria-hidden="true">💬</span>
+				<span class="aetheris-chatbot-launcher-label"><?php echo esc_html( $s['title'] ); ?></span>
+			</button>
+			<div class="aetheris-chatbot-panel glass" id="aetheris-chatbot-panel" role="dialog" aria-label="<?php echo esc_attr( $s['title'] ); ?>" hidden>
 				<header class="aetheris-chatbot-header">
 					<span class="aetheris-chatbot-header-title"><?php echo esc_html( $s['title'] ); ?></span>
 					<button type="button" class="aetheris-chatbot-close" id="aetheris-chatbot-close" aria-label="<?php esc_attr_e( 'Close chat', 'aetheris-chatbot' ); ?>">×</button>
@@ -143,10 +148,6 @@ class Aetheris_Chatbot {
 					<button type="submit" class="aetheris-chatbot-send"><?php esc_html_e( 'Send', 'aetheris-chatbot' ); ?></button>
 				</form>
 			</div>
-			<button type="button" class="aetheris-chatbot-launcher" id="aetheris-chatbot-launcher" aria-expanded="false" aria-controls="aetheris-chatbot-panel">
-				<span class="aetheris-chatbot-launcher-icon" aria-hidden="true">💬</span>
-				<span class="aetheris-chatbot-launcher-label"><?php echo esc_html( $s['title'] ); ?></span>
-			</button>
 		</div>
 		<?php
 	}

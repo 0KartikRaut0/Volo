@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aetheris AI - Preview</title>
+    <title>Aetheris AI - Power Demo</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <style>
         :root {
             --bg: #030014;
@@ -19,38 +20,33 @@
             background-color: var(--bg);
             color: white;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            height: 100vh;
-            overflow: hidden;
+            min-height: 200vh; /* Allow scrolling for demo */
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
         }
 
-        /* Animated Nebula Background */
         .nebula {
             position: fixed;
+            top: 0;
+            left: 0;
             width: 100vw;
             height: 100vh;
             background: 
-                radial-gradient(circle at 20% 30%, rgba(0, 210, 255, 0.15) 0%, transparent 40%),
-                radial-gradient(circle at 80% 70%, rgba(157, 80, 187, 0.15) 0%, transparent 40%);
+                radial-gradient(circle at 20% 30%, rgba(0, 210, 255, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(157, 80, 187, 0.2) 0%, transparent 40%);
             z-index: -1;
-            animation: pulse 10s infinite alternate;
+            filter: blur(80px);
         }
 
-        @keyframes pulse {
-            from { opacity: 0.5; transform: scale(1); }
-            to { opacity: 0.8; transform: scale(1.1); }
-        }
-
-        /* Central AI Bar */
         .ai-bar-container {
-            z-index: 10;
-            margin-bottom: 50px;
+            position: sticky;
+            top: 50px;
+            z-index: 100;
             width: 100%;
             max-width: 600px;
-            padding: 0 20px;
+            padding: 20px;
+            margin-top: 100px;
         }
 
         .ai-bar {
@@ -61,7 +57,8 @@
             padding: 20px 30px;
             display: flex;
             align-items: center;
-            box-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.1);
+            transition: all 0.5s ease;
         }
 
         .ai-bar input {
@@ -71,99 +68,152 @@
             font-size: 1.2rem;
             width: 100%;
             outline: none;
-            letter-spacing: 1px;
         }
 
-        .ai-bar .icon {
-            color: var(--accent);
-            margin-right: 15px;
-            font-weight: bold;
-        }
-
-        /* Bento Grid Preview */
         .grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
             width: 90%;
-            max-width: 1100px;
+            max-width: 1000px;
+            margin-top: 100px;
+            padding-bottom: 500px;
         }
 
         .card {
             background: var(--glass);
             backdrop-filter: blur(15px);
             border: 1px solid var(--glass-border);
-            border-radius: 24px;
-            padding: 25px;
-            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 30px;
+            padding: 40px;
+            transition: all 0.3s ease;
         }
 
-        .card:hover {
-            transform: translateY(-10px) scale(1.02);
-            border-color: rgba(255, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        .card h3 {
-            margin: 0 0 10px 0;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--accent);
-        }
-
-        .card p {
-            margin: 0;
-            font-size: 1.1rem;
-            line-height: 1.5;
-            opacity: 0.8;
-        }
-
-        .tall { grid-row: span 2; }
         .wide { grid-column: span 2; }
-
+        
         .stat-glow {
-            font-size: 2.5rem;
-            font-weight: bold;
-            background: linear-gradient(to right, var(--accent), var(--accent-purple));
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #00d2ff, #9d50bb);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
+        h3 { color: var(--accent); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 2px; }
+
+        .tip {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            opacity: 0.4;
+        }
     </style>
 </head>
 <body>
-    <div class="nebula"></div>
+    <div class="nebula" id="nebula"></div>
 
     <div class="ai-bar-container">
-        <div class="ai-bar">
-            <span class="icon">✧</span>
-            <input type="text" placeholder="ENTER_AI_QUERY..." readonly>
+        <div class="ai-bar" id="aiBar">
+            <span style="color:var(--accent); margin-right:15px;">✧</span>
+            <input type="text" id="aiInput" placeholder="Try: 'Show me research', 'Status', or 'Emergency'">
         </div>
+        <div class="tip">Type a command and press Enter</div>
     </div>
 
     <div class="grid">
-        <div class="card wide">
-            <h3>Intelligence solutions</h3>
-            <p>Harnessing the future of cognition with multi-agent neural networks.</p>
+        <div class="card wide" id="card-solutions">
+            <h3>Intelligence Solutions</h3>
+            <p style="font-size: 1.4rem;">Multi-agent neural networks for autonomous industrial scaling.</p>
         </div>
-        <div class="card tall">
+        
+        <div class="card" id="card-status">
             <h3>Network Status</h3>
-            <div class="stat-glow">OPTIMAL</div>
-            <p style="margin-top: 15px; font-size: 0.9rem;">Latency: 1.2ms<br>Uptime: 99.99%</p>
+            <div class="stat-glow" id="status-text">OPTIMAL</div>
+            <p>1.2ms latency // 0 packets lost</p>
         </div>
-        <div class="card">
-            <h3>Active Models</h3>
-            <div class="stat-glow" style="font-size: 1.8rem;">147+</div>
-        </div>
-        <div class="card">
-            <h3>Next-Gen AI</h3>
-            <p>Deploying recursive learning loops.</p>
+
+        <div class="card" id="card-research">
+            <h3>Research Lab</h3>
+            <p>Exploring recursive self-improvement loops in LLM architectures for 2027.</p>
         </div>
     </div>
 
-    <div style="position: fixed; bottom: 30px; opacity: 0.3; font-size: 0.8rem; letter-spacing: 5px;">
-        AETHERIS AI // 2026 SYSTEM
-    </div>
+    <script>
+        const aiInput = document.getElementById('aiInput');
+        const aiBar = document.getElementById('aiBar');
+        const nebula = document.getElementById('nebula');
+
+        const getHueShift = (color) => {
+            if (color === '#ff4b2b') return 150; // Red
+            if (color === '#32cd32') return 90;  // Green
+            if (color === '#9d50bb') return 280; // Purple
+            return 0;
+        };
+
+        aiInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const query = aiInput.value.toLowerCase();
+                aiInput.value = 'THINKING...';
+                
+                // Visual Pulse
+                gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 30px rgba(157, 80, 187, 0.4)', duration: 0.3 });
+
+                setTimeout(() => {
+                    let response = {
+                        answer: "Directive acknowledged. System in equilibrium.",
+                        color: '#00d2ff',
+                        target: null
+                    };
+
+                    if (query.includes('research')) {
+                        response = {
+                            answer: "Retrieving latest Neural Architectures. Shifting to Deep Thought mode...",
+                            color: '#9d50bb',
+                            target: 'card-research'
+                        };
+                    } else if (query.includes('status') || query.includes('network')) {
+                        response = {
+                            answer: "Network scan: 100% Optimal. Latency stable at 1.2ms.",
+                            color: '#32cd32',
+                            target: 'card-status'
+                        };
+                    } else if (query.includes('wrong') || query.includes('emergency') || query.includes('panic')) {
+                        response = {
+                            answer: "CRITICAL ALERT: Containment protocol initiated. Redirecting to core.",
+                            color: '#ff4b2b',
+                            target: 'card-solutions'
+                        };
+                    }
+
+                    // Typing effect
+                    aiInput.value = '';
+                    let i = 0;
+                    const type = () => {
+                        if (i < response.answer.length) {
+                            aiInput.value += response.answer.charAt(i);
+                            i++;
+                            setTimeout(type, 20);
+                        }
+                    };
+                    type();
+
+                    // State Change
+                    gsap.to(aiBar, { borderColor: response.color, boxShadow: `0 0 30px ${response.color}44`, duration: 0.5 });
+                    gsap.to(nebula, { filter: `blur(80px) hue-rotate(${getHueShift(response.color)}deg)`, duration: 2 });
+
+                    if (response.target) {
+                        const el = document.getElementById(response.target);
+                        window.scrollTo({ top: el.offsetTop - 200, behavior: 'smooth' });
+                        gsap.fromTo(el, 
+                            { scale: 1, boxShadow: '0 0 0px transparent' },
+                            { scale: 1.05, boxShadow: `0 0 40px ${response.color}33`, duration: 0.5, yoyo: true, repeat: 1 }
+                        );
+                    }
+                }, 800);
+            }
+        });
+
+        // Initial Animation
+        gsap.from(".card", { opacity: 0, y: 50, stagger: 0.2, duration: 1 });
+    </script>
 </body>
 </html>

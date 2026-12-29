@@ -66,6 +66,16 @@
                 "border": {
                     "radius": "24px"
                 }
+            },
+            "core/navigation": {
+                "typography": {
+                    "fontSize": "0.8rem",
+                    "fontWeight": "600",
+                    "textTransform": "uppercase"
+                },
+                "spacing": {
+                    "blockGap": "30px"
+                }
             }
         }
     }

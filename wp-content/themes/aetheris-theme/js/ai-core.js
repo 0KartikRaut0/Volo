@@ -103,6 +103,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }, 1000);
             }
+
+            // NEW: URL Navigation
+            if (data.action === 'navigate' && data.url) {
+                setTimeout(() => {
+                    window.location.href = data.url;
+                }, 2000); // Small delay to read the AI answer first
+            }
         } catch (error) {
             if (aiInput) aiInput.value = 'ERROR: SYSTEM_DISCONNECT';
             addLog('Critical connection error.');

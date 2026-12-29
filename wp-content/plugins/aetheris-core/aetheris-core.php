@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: Essential Agentic logic for site navigation and Intent Engine fallback.
- * Version: 2.1.1
+ * Version: 2.2.0
  * Author: AI Assistant
  */
 
@@ -44,15 +44,31 @@ class Aetheris_AI_Core {
             'reasoning' => ['Initializing heuristic scan...', 'Broadcasting intent to neural nodes...']
         ];
 
-        // 1. Research Intent
-        if (strpos($q, 'research') !== false) {
-            $res['answer'] = "Retrieving latest Neural Architectures. Shifting to Deep Thought mode.";
-            $res['action'] = 'scroll_to';
-            $res['target'] = '.card:last-child';
-            $res['color'] = '#9d50bb';
-            array_push($res['reasoning'], 'Intent detected: KNOWLEDGE_GATHERING', 'Target: RESEARCH_LAB', 'Adjusting nebula hue to deep violet.');
+        // 1. Software Intent (Redirect to Page)
+        if (strpos($q, 'software') !== false || strpos($q, 'app') !== false) {
+            $res['answer'] = "Redirecting to our Neural Software infrastructure...";
+            $res['action'] = 'navigate';
+            $res['url'] = site_url('/software/');
+            $res['color'] = '#00d2ff';
+            array_push($res['reasoning'], 'Intent detected: SOFTWARE_CORE', 'Routing to /software/');
         } 
-        // 2. Status/Network Intent
+        // 2. Services Intent (Redirect to Page)
+        elseif (strpos($q, 'service') !== false || strpos($q, 'solution') !== false) {
+            $res['answer'] = "Opening Web Services portal...";
+            $res['action'] = 'navigate';
+            $res['url'] = site_url('/services/');
+            $res['color'] = '#9d50bb';
+            array_push($res['reasoning'], 'Intent detected: WEB_SERVICES', 'Routing to /services/');
+        }
+        // 3. Contact Intent (Redirect to Page)
+        elseif (strpos($q, 'contact') !== false || strpos($q, 'hire') !== false || strpos($q, 'talk') !== false) {
+            $res['answer'] = "Initializing communication uplink...";
+            $res['action'] = 'navigate';
+            $res['url'] = site_url('/contact/');
+            $res['color'] = '#00d2ff';
+            array_push($res['reasoning'], 'Intent detected: COMMUNICATIONS', 'Routing to /contact/');
+        }
+        // 4. Status/Network Intent (Local Scroll)
         elseif (strpos($q, 'status') !== false || strpos($q, 'network') !== false || strpos($q, 'okay') !== false) {
             $res['answer'] = "Network scan: 100% Optimal. Latency stable at 1.2ms.";
             $res['action'] = 'scroll_to';
@@ -60,15 +76,23 @@ class Aetheris_AI_Core {
             $res['color'] = '#32cd32';
             array_push($res['reasoning'], 'Intent detected: SYSTEM_HEALTH', 'Live pinging nodes...', 'Status check verified.');
         } 
-        // 3. Panic/Emergency Intent
+        // 5. Research Intent (Local Scroll)
+        elseif (strpos($q, 'research') !== false || strpos($q, 'lab') !== false) {
+            $res['answer'] = "Retrieving latest Neural Architectures for 2027...";
+            $res['action'] = 'scroll_to';
+            $res['target'] = '.card:last-child';
+            $res['color'] = '#9d50bb';
+            array_push($res['reasoning'], 'Intent detected: KNOWLEDGE_GATHERING', 'Target: RESEARCH_LAB');
+        }
+        // 6. Panic/Emergency Intent
         elseif (strpos($q, 'panic') !== false || strpos($q, 'emergency') !== false || strpos($q, 'wrong') !== false) {
             $res['answer'] = "CRITICAL STATE DETECTED. Shifting to emergency containment UI.";
             $res['action'] = 'scroll_to';
             $res['target'] = '.card.wide';
             $res['color'] = '#ff4b2b';
-            array_push($res['reasoning'], 'Intent detected: SYSTEM_ALERT', 'Containment protocol active...', 'Emergency state initiated.');
+            array_push($res['reasoning'], 'Intent detected: SYSTEM_ALERT', 'Containment protocol active...');
         }
-        // 4. Default Idle
+        // 7. Default
         else {
             $res['answer'] = "Aetheris AI is standing by. All systems nominal.";
             $res['action'] = 'none';

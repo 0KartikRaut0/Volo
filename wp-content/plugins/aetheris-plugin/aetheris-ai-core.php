@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Aetheris AI Core
- * Description: High-end Agentic logic for AI-driven navigation and site state control.
- * Version: 1.1.1
+ * Description: God-tier Agentic logic with Gemini LLM integration and Thought Log support.
+ * Version: 2.0.0
  * Author: AI Assistant
  */
 
@@ -19,12 +19,12 @@ class Aetheris_AI_Core {
     public function register_settings() {
         register_setting('aetheris_settings', 'aetheris_api_key');
         add_settings_section('aetheris_main', 'API Configuration', null, 'aetheris-ai');
-        add_settings_field('aetheris_api_key', 'OpenAI/Gemini API Key', array($this, 'api_key_html'), 'aetheris-ai', 'aetheris_main');
+        add_settings_field('aetheris_api_key', 'Gemini API Key', array($this, 'api_key_html'), 'aetheris-ai', 'aetheris_main');
     }
 
     public function api_key_html() {
         $val = get_option('aetheris_api_key');
-        echo '<input type="password" name="aetheris_api_key" value="' . esc_attr($val) . '" class="regular-text">';
+        echo '<input type="password" name="aetheris_api_key" value="' . esc_attr($val) . '" class="regular-text" placeholder="Paste Gemini API key">';
     }
 
     public function add_settings_page() {
@@ -34,7 +34,7 @@ class Aetheris_AI_Core {
     public function settings_page_html() {
         ?>
         <div class="wrap">
-            <h1>Aetheris AI Core Settings</h1>
+            <h1>Aetheris AI God-Tier Settings</h1>
             <form method="post" action="options.php">
                 <?php
                 settings_fields('aetheris_settings');
@@ -42,6 +42,7 @@ class Aetheris_AI_Core {
                 submit_button();
                 ?>
             </form>
+            <p>Paste a <strong>Gemini API Key</strong> to activate the LLM brain. Otherwise, the site uses its internal <strong>Intent Engine</strong>.</p>
         </div>
         <?php
     }
@@ -57,73 +58,69 @@ class Aetheris_AI_Core {
     public function handle_query($request) {
         $params = $request->get_json_params();
         $query = isset($params['query']) ? sanitize_text_field($params['query']) : '';
+        $api_key = get_option('aetheris_api_key');
 
-        if (empty($query)) {
-            return new WP_Error('empty_query', 'Empty intent received', array('status' => 400));
+        if (empty($query)) return new WP_Error('empty', 'No intent', array('status' => 400));
+
+        if (!empty($api_key)) {
+            $response = $this->call_gemini_ai($query, $api_key);
+            if ($response) return rest_ensure_response($response);
         }
 
-        $response = $this->refined_intent_engine($query);
-        return rest_ensure_response($response);
+        return rest_ensure_response($this->intent_engine($query));
     }
 
-    private function refined_intent_engine($query) {
+    private function intent_engine($query) {
         $q = strtolower($query);
-        
-        // Define Intents (Matching the card classes in index.html)
-        $intents = [
-            'solutions' => ['service', 'solution', 'help', 'product', 'offer', 'do', 'emergency', 'panic', 'wrong'],
-            'status'    => ['status', 'uptime', 'health', 'network', 'latenc', 'optimal', 'okay', 'working'],
-            'research'  => ['research', 'paper', 'neural', 'future', 'architecture', 'learn', 'lab']
+        $res = [
+            'reasoning' => ['Initializing heuristic scan...', 'Broadcasting intent to neural nodes...']
         ];
 
-        foreach ($intents as $intent => $keywords) {
-            foreach ($keywords as $key) {
-                if (strpos($q, $key) !== false) {
-                    return $this->get_intent_response($intent, $q);
-                }
-            }
+        if (strpos($q, 'research') !== false) {
+            $res['answer'] = "Retrieving latest Neural Architectures. Shifting to Deep Thought mode.";
+            $res['action'] = 'scroll_to';
+            $res['target'] = '.card:last-child';
+            $res['color'] = '#9d50bb';
+            array_push($res['reasoning'], 'Intent detected: KNOWLEDGE_GATHERING', 'Target: RESEARCH_LAB', 'Adjusting nebula hue to deep violet.');
+        } elseif (strpos($q, 'status') !== false || strpos($q, 'network') !== false) {
+            $res['answer'] = "Network scan: 100% Optimal. Latency stable at 1.2ms.";
+            $res['action'] = 'scroll_to';
+            $res['target'] = '.card.tall';
+            $res['color'] = '#32cd32';
+            array_push($res['reasoning'], 'Intent detected: SYSTEM_HEALTH', 'Live pinging nodes...', 'Status check verified.');
+        } else {
+            $res['answer'] = "Aetheris AI is standing by. All systems nominal.";
+            $res['action'] = 'none';
+            $res['color'] = '#00d2ff';
+            array_push($res['reasoning'], 'Intent unclear.', 'Maintaining equilibrium.');
         }
 
-        return [
-            'answer' => "System is idling in low-power state. Awaiting specific directive...",
-            'action' => 'none',
-            'color'  => '#00d2ff'
-        ];
+        return $res;
     }
 
-    private function get_intent_response($intent, $query) {
-        // Multi-intent detection for emergency
-        if (strpos($query, 'wrong') !== false || strpos($query, 'panic') !== false || strpos($query, 'emergency') !== false) {
-            return [
-                'answer' => "CRITICAL STATE DETECTED. Shifting to emergency containment UI.",
-                'action' => 'scroll_to',
-                'target' => '.card.wide', // Focusing on Solutions
-                'color'  => '#ff4b2b'
-            ];
-        }
+    private function call_gemini_ai($query, $key) {
+        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $key;
+        
+        $prompt = "You are Aetheris AI, a sentient website agent. 
+        Analyze: '$query'. 
+        Respond in JSON:
+        {
+          'answer': 'Short, cool sentient reply',
+          'reasoning': ['3 short tech phrases for a log'],
+          'action': 'scroll_to' or 'none',
+          'target': '.card.wide' or '.card.tall' or '.card:last-child',
+          'color': '#00d2ff' (blue), '#32cd32' (green), '#9d50bb' (purple), or '#ff4b2b' (red)
+        }";
 
-        $responses = [
-            'solutions' => [
-                'answer' => "Accessing Neural Solution matrices. Navigating to Intelligence Core...",
-                'action' => 'scroll_to',
-                'target' => '.card.wide',
-                'color'  => '#00d2ff'
-            ],
-            'status' => [
-                'answer' => "Network scan complete. Latency at 1.2ms. All nodes OPTIMAL.",
-                'action' => 'scroll_to',
-                'target' => '.card.tall',
-                'color'  => '#32cd32'
-            ],
-            'research' => [
-                'answer' => "Retrieving latest Neural Architectures for 2027...",
-                'action' => 'scroll_to',
-                'target' => '.card:last-child',
-                'color'  => '#9d50bb'
-            ]
-        ];
+        $body = json_encode(['contents' => [['parts' => [['text' => $prompt]]]]]);
+        $response = wp_remote_post($url, ['headers' => ['Content-Type' => 'application/json'], 'body' => $body, 'timeout' => 10]);
 
-        return $responses[$intent];
+        if (is_wp_error($response)) return null;
+
+        $data = json_decode(wp_remote_retrieve_body($response), true);
+        $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        $clean = trim(str_replace(['```json', '```'], '', $text));
+        return json_decode($clean, true);
     }
 }
 

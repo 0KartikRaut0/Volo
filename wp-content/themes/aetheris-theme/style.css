@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.6.6
+Version: 3.6.8
 Author: AI Assistant
 */
 
@@ -422,7 +422,7 @@ body {
     display: grid;
     grid-template-columns: repeat(12, 1fr);
     gap: 16px;
-    margin-bottom: 40px;
+    margin: 0 auto 40px;
 }
 
 .card-span-3 { grid-column: span 3; }
@@ -1258,13 +1258,19 @@ body {
 }
 
 /* Client work / testimonials page */
+.aetheris-main .work-hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 28px;
+}
+
 .work-case-list {
     width: 100%;
     max-width: 1100px;
     display: flex;
     flex-direction: column;
     gap: 28px;
-    margin-bottom: 40px;
+    margin: 0 auto 40px;
 }
 
 .work-case {
@@ -1316,6 +1322,40 @@ body {
     margin-bottom: 12px;
 }
 
+.work-case-story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.work-case-story .work-case-title,
+.work-case-story .work-case-summary,
+.work-case-story .client-quote,
+.work-case-story .card-cta {
+    width: 100%;
+    max-width: 520px;
+}
+
+.work-case-story .client-quote {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 16px;
+}
+
+.work-case-story .work-case-metrics {
+    width: 100%;
+    max-width: 360px;
+}
+
+.work-case-story .work-case-metrics li {
+    justify-content: center;
+    gap: 20px;
+}
+
+.work-voices .work-voice-card {
+    text-align: center;
+}
+
 .work-case--reverse .work-case-visual {
     order: 2;
 }
@@ -1339,6 +1379,42 @@ body {
 .work-archive-cta {
     width: 100%;
     max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.project-single-content,
+.project-single-body {
+    width: 100%;
+    max-width: 1100px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.project-single-body .page-mosaic .card {
+    text-align: center;
+}
+
+.project-single-body .page-mosaic .card h3 {
+    text-align: center;
+}
+
+.project-single-body .work-case-metrics {
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.project-single-body .work-case-metrics li {
+    justify-content: center;
+    gap: 24px;
+}
+
+.project-single-body .project-quote {
+    text-align: center;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* Portfolio archive + single project */
@@ -1742,9 +1818,37 @@ body {
 }
 
 .aetheris-social-icon-btn:hover {
-    color: var(--accent);
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(0, 210, 255, 0.15);
+}
+
+.aetheris-social-icon-btn--linkedin:hover {
+    color: #0a66c2;
+    box-shadow: 0 8px 28px rgba(10, 102, 194, 0.35);
+    background: rgba(10, 102, 194, 0.12);
+}
+
+.aetheris-social-icon-btn--x:hover {
+    color: #e7e9ea;
+    box-shadow: 0 8px 28px rgba(231, 233, 234, 0.2);
+    background: rgba(15, 15, 15, 0.55);
+}
+
+.aetheris-social-icon-btn--github:hover {
+    color: #f0f6fc;
+    box-shadow: 0 8px 28px rgba(240, 246, 252, 0.18);
+    background: rgba(36, 41, 46, 0.85);
+}
+
+.aetheris-social-icon-btn--youtube:hover {
+    color: #ff0000;
+    box-shadow: 0 8px 28px rgba(255, 0, 0, 0.35);
+    background: rgba(255, 0, 0, 0.1);
+}
+
+.aetheris-social-icon-btn--instagram:hover {
+    color: #e4405f;
+    box-shadow: 0 8px 28px rgba(228, 64, 95, 0.35);
+    background: linear-gradient(135deg, rgba(253, 29, 29, 0.15), rgba(131, 58, 180, 0.15));
 }
 
 .aetheris-social--contact {

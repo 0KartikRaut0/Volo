@@ -91,7 +91,8 @@ function aetheris_social_icon_row_html( $list_class = '' ) {
 			continue;
 		}
 		$out .= '<li>';
-		$out .= '<a class="aetheris-social-icon-btn glass" href="' . esc_url( $profile['url'] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $profile['label'] ) . ' (' . esc_attr( $profile['handle'] ) . ')">';
+		$net_class = 'aetheris-social-icon-btn--' . sanitize_html_class( $profile['id'] );
+		$out      .= '<a class="aetheris-social-icon-btn glass ' . esc_attr( $net_class ) . '" href="' . esc_url( $profile['url'] ) . '" target="_blank" rel="noopener noreferrer" aria-label="' . esc_attr( $profile['label'] ) . ' (' . esc_attr( $profile['handle'] ) . ')">';
 		$out .= $icon;
 		$out .= '</a></li>';
 	}

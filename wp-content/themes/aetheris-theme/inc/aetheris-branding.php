@@ -174,6 +174,7 @@ function aetheris_branding_handle_reset() {
 			array(
 				'page'             => 'aetheris-control',
 				'branding_reset'   => '1',
+				'appearance_tab'   => isset( $_GET['appearance_tab'] ) ? sanitize_key( wp_unslash( $_GET['appearance_tab'] ) ) : 'header', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			),
 			admin_url( 'admin.php' )
 		)
@@ -198,23 +199,21 @@ function aetheris_branding_admin_assets( $hook ) {
 add_action( 'admin_enqueue_scripts', 'aetheris_branding_admin_assets' );
 
 /**
- * Control Center UI section.
+ * Header tab — Control Center.
  */
-function aetheris_branding_render_control_center_section() {
+function aetheris_cc_render_header_panel() {
 	$b           = aetheris_get_branding();
 	$logo_url    = $b['logo_id'] ? wp_get_attachment_image_url( (int) $b['logo_id'], 'medium' ) : '';
-	$reset_url   = wp_nonce_url( admin_url( 'admin-post.php?action=aetheris_branding_reset' ), 'aetheris_branding_reset' );
+	$reset_url = wp_nonce_url( admin_url( 'admin-post.php?action=aetheris_branding_reset&appearance_tab=header' ), 'aetheris_branding_reset' );
 	$name_prefix = 'aetheris_branding_settings';
 
 	if ( isset( $_GET['branding_reset'] ) && '1' === $_GET['branding_reset'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		echo '<div class="notice notice-success is-dismissible"><p>Branding reset to theme defaults.</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p>Header settings reset to defaults.</p></div>';
 	}
 	?>
-	<h2 style="color: #9d50bb;">4. Header branding</h2>
-	<p style="opacity: 0.75; max-width: 720px;">Logo, wordmark, and tagline in the glass header. Leave text fields empty to use <strong>Settings → General</strong> site title and tagline.</p>
+	<p class="aetheris-cc-panel-lead">This controls the <strong>top glass menu bar</strong> only. Empty name or tagline fields fall back to <strong>Settings → General</strong>.</p>
 
-	<table class="form-table aetheris-branding-table" style="color: #fff;">
-		<tr><th colspan="2" style="color:#00d2ff;">Visibility &amp; layout</th></tr>
+	<?php aetheris_cc_card_open( 'What to show', 'Turn pieces on or off, then upload a logo if you use one.' ); ?>
 		<tr>
 			<th scope="row">Show logo</th>
 			<td><label><input type="checkbox" name="<?php echo esc_attr( $name_prefix ); ?>[show_logo]" value="1" <?php checked( $b['show_logo'], 1 ); ?> /> Display uploaded logo</label></td>
@@ -242,39 +241,43 @@ function aetheris_branding_render_control_center_section() {
 		</tr>
 		<tr>
 			<th scope="row">Wordmark text</th>
-			<td><input type="text" class="regular-text" name="<?php echo esc_attr( $name_prefix ); ?>[wordmark_text]" value="<?php echo esc_attr( $b['wordmark_text'] ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" style="background:rgba(255,255,255,0.05);color:#fff;border:1px solid #444;" /></td>
+			<td><input type="text" class="regular-text aetheris-cc-input" name="<?php echo esc_attr( $name_prefix ); ?>[wordmark_text]" value="<?php echo esc_attr( $b['wordmark_text'] ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" /></td>
 		</tr>
 		<tr>
 			<th scope="row">Tagline text</th>
-			<td><input type="text" class="regular-text" name="<?php echo esc_attr( $name_prefix ); ?>[tagline_text]" value="<?php echo esc_attr( $b['tagline_text'] ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'description' ) ); ?>" style="background:rgba(255,255,255,0.05);color:#fff;border:1px solid #444;" /></td>
+			<td><input type="text" class="regular-text aetheris-cc-input" name="<?php echo esc_attr( $name_prefix ); ?>[tagline_text]" value="<?php echo esc_attr( $b['tagline_text'] ); ?>" placeholder="<?php echo esc_attr( get_bloginfo( 'description' ) ); ?>" /></td>
 		</tr>
+	<?php aetheris_cc_card_close(); ?>
+
+	<?php aetheris_cc_card_open( 'Where things sit', 'Logo vs text order and tagline beside or below the name.' ); ?>
 		<tr>
 			<th scope="row">Logo placement</th>
 			<td>
-				<select name="<?php echo esc_attr( $name_prefix ); ?>[logo_placement]" style="background:#111;color:#fff;">
-					<option value="above_text" <?php selected( $b['logo_placement'], 'above_text' ); ?>>Above wordmark &amp; tagline</option>
-					<option value="left_of_text" <?php selected( $b['logo_placement'], 'left_of_text' ); ?>>Left of text block</option>
-					<option value="right_of_text" <?php selected( $b['logo_placement'], 'right_of_text' ); ?>>Right of text block</option>
-					<option value="below_text" <?php selected( $b['logo_placement'], 'below_text' ); ?>>Below wordmark &amp; tagline</option>
+				<select name="<?php echo esc_attr( $name_prefix ); ?>[logo_placement]" class="aetheris-cc-select">
+					<option value="above_text" <?php selected( $b['logo_placement'], 'above_text' ); ?>>Above name &amp; tagline</option>
+					<option value="left_of_text" <?php selected( $b['logo_placement'], 'left_of_text' ); ?>>Left of text</option>
+					<option value="right_of_text" <?php selected( $b['logo_placement'], 'right_of_text' ); ?>>Right of text</option>
+					<option value="below_text" <?php selected( $b['logo_placement'], 'below_text' ); ?>>Below name &amp; tagline</option>
 				</select>
 			</td>
 		</tr>
 		<tr>
 			<th scope="row">Tagline placement</th>
 			<td>
-				<select name="<?php echo esc_attr( $name_prefix ); ?>[tagline_placement]" style="background:#111;color:#fff;">
-					<option value="below_wordmark" <?php selected( $b['tagline_placement'], 'below_wordmark' ); ?>>Below wordmark</option>
-					<option value="beside_wordmark" <?php selected( $b['tagline_placement'], 'beside_wordmark' ); ?>>Beside wordmark (to the right)</option>
-					<option value="left_of_wordmark" <?php selected( $b['tagline_placement'], 'left_of_wordmark' ); ?>>Beside wordmark (to the left)</option>
+				<select name="<?php echo esc_attr( $name_prefix ); ?>[tagline_placement]" class="aetheris-cc-select">
+					<option value="below_wordmark" <?php selected( $b['tagline_placement'], 'below_wordmark' ); ?>>Under the name</option>
+					<option value="beside_wordmark" <?php selected( $b['tagline_placement'], 'beside_wordmark' ); ?>>Next to name (right)</option>
+					<option value="left_of_wordmark" <?php selected( $b['tagline_placement'], 'left_of_wordmark' ); ?>>Next to name (left)</option>
 				</select>
 			</td>
 		</tr>
 		<tr>
-			<th scope="row">Brand block alignment</th>
+			<th scope="row">Align whole block</th>
 			<td><?php aetheris_branding_align_select( $name_prefix . '[block_align]', $b['block_align'] ); ?></td>
 		</tr>
+	<?php aetheris_cc_card_close(); ?>
 
-		<tr><th colspan="2" style="color:#00d2ff;padding-top:24px;">Logo</th></tr>
+	<?php aetheris_cc_card_open( 'Logo size', 'Only applies when logo is enabled above.' ); ?>
 		<tr>
 			<th scope="row">Height / max width</th>
 			<td>
@@ -287,8 +290,9 @@ function aetheris_branding_render_control_center_section() {
 			<th scope="row">Logo alignment</th>
 			<td><?php aetheris_branding_align_select( $name_prefix . '[logo_align]', $b['logo_align'] ); ?></td>
 		</tr>
+	<?php aetheris_cc_card_close(); ?>
 
-		<tr><th colspan="2" style="color:#00d2ff;padding-top:24px;">Wordmark</th></tr>
+	<?php aetheris_cc_card_open( 'Name (wordmark) style', 'Typography for your site name in the header.' ); ?>
 		<tr>
 			<th scope="row">Size / weight</th>
 			<td>
@@ -318,8 +322,9 @@ function aetheris_branding_render_control_center_section() {
 				<?php aetheris_branding_align_select( $name_prefix . '[wordmark_align]', $b['wordmark_align'] ); ?>
 			</td>
 		</tr>
+	<?php aetheris_cc_card_close(); ?>
 
-		<tr><th colspan="2" style="color:#00d2ff;padding-top:24px;">Tagline</th></tr>
+	<?php aetheris_cc_card_open( 'Tagline style', 'Smaller line under or beside your name.' ); ?>
 		<tr>
 			<th scope="row">Size / weight</th>
 			<td>
@@ -343,14 +348,13 @@ function aetheris_branding_render_control_center_section() {
 				<?php aetheris_branding_align_select( $name_prefix . '[tagline_align]', $b['tagline_align'] ); ?>
 			</td>
 		</tr>
-	</table>
+	<?php aetheris_cc_card_close(); ?>
 
-	<p style="margin-top: 8px;">
-		<a href="<?php echo esc_url( $reset_url ); ?>" class="button" onclick="return confirm('Reset all branding options to theme defaults?');">Reset branding to defaults</a>
+	<p class="aetheris-cc-reset-row">
+		<a href="<?php echo esc_url( $reset_url ); ?>" class="button" onclick="return confirm('Reset header settings to theme defaults?');">Reset header to defaults</a>
 	</p>
 	<?php
 }
-add_action( 'aetheris_control_center_branding', 'aetheris_branding_render_control_center_section' );
 
 /**
  * @param string $name  Field name.

@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.8.0
+Version: 3.8.2
 Author: AI Assistant
 */
 
@@ -2076,6 +2076,19 @@ html.aetheris-loader-active {
     text-transform: uppercase;
 }
 
+.aetheris-loader-percent {
+    margin: 4px 0 0;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #00d2ff, #9d50bb);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-variant-numeric: tabular-nums;
+}
+
 .aetheris-site-loader-indicator {
     width: 48px;
     height: 48px;
@@ -2111,10 +2124,11 @@ html.aetheris-loader-active {
     left: 0;
     top: 0;
     height: 100%;
-    width: 40%;
+    width: calc(var(--loader-progress, 0) * 1%);
+    max-width: 100%;
     background: linear-gradient(90deg, var(--accent), #9d50bb);
     border-radius: 4px;
-    animation: aetheris-loader-bar 1.2s ease-in-out infinite;
+    transition: width 0.12s ease-out;
 }
 
 .aetheris-site-loader-dots {
@@ -2146,12 +2160,6 @@ html.aetheris-loader-active {
 
 @keyframes aetheris-spin {
     to { transform: rotate(360deg); }
-}
-
-@keyframes aetheris-loader-bar {
-    0% { transform: translateX(-100%); }
-    50% { transform: translateX(120%); }
-    100% { transform: translateX(-100%); }
 }
 
 @keyframes aetheris-loader-dot {

@@ -1,18 +1,14 @@
 (function ($) {
 	'use strict';
 
-	var $carousel = $('.aetheris-cc-carousel');
-	if (!$carousel.length) {
-		return;
-	}
-
-	function activateTab(tabId) {
-		$carousel.find('.aetheris-cc-tab').each(function () {
+	function activateTab($carousel, tabId) {
+		var $nav = $carousel.children('.aetheris-cc-tabnav');
+		$nav.children('.aetheris-cc-tab').each(function () {
 			var $btn = $(this);
 			var isActive = $btn.data('tab') === tabId;
 			$btn.toggleClass('is-active', isActive).attr('aria-selected', isActive ? 'true' : 'false');
 		});
-		$carousel.find('.aetheris-cc-panel').each(function () {
+		$carousel.children('.aetheris-cc-tabpanels').children('.aetheris-cc-panel').each(function () {
 			var $panel = $(this);
 			var match = $panel.attr('id') === 'aetheris-cc-panel-' + tabId;
 			$panel.toggleClass('is-active', match);
@@ -23,27 +19,41 @@
 			}
 		});
 		$carousel.attr('data-active', tabId);
-
-		if (window.history && window.history.replaceState) {
-			var url = new URL(window.location.href);
-			url.searchParams.set('appearance_tab', tabId);
-			url.hash = 'aetheris-site-appearance';
-			window.history.replaceState({}, '', url.toString());
-		}
 	}
 
-	$carousel.on('click', '.aetheris-cc-tab', function () {
-		activateTab($(this).data('tab'));
+	function initCarousel($carousel) {
+		var param = $carousel.data('url-param') || 'cc_tab';
+		var initial = $carousel.attr('data-active') || 'experience';
+
+		if (window.location.search) {
+			var params = new URLSearchParams(window.location.search);
+			if (params.get(param)) {
+				initial = params.get(param);
+			}
+		}
+
+		$carousel.on('click', '.aetheris-cc-tab', function () {
+			var tabId = $(this).data('tab');
+			activateTab($carousel, tabId);
+			if (window.history && window.history.replaceState) {
+				var url = new URL(window.location.href);
+				url.searchParams.set(param, tabId);
+				if ($carousel.data('group') === 'main') {
+					url.hash = 'aetheris-control-top';
+				}
+				if ($carousel.data('group') === 'appearance') {
+					url.hash = 'aetheris-site-appearance';
+				}
+				window.history.replaceState({}, '', url.toString());
+			}
+		});
+
+		activateTab($carousel, initial);
+	}
+
+	$('.aetheris-cc-carousel').each(function () {
+		initCarousel($(this));
 	});
-
-	var initial = $carousel.attr('data-active') || 'header';
-	if (window.location.hash === '#aetheris-site-appearance') {
-		var params = new URLSearchParams(window.location.search);
-		if (params.get('appearance_tab')) {
-			initial = params.get('appearance_tab');
-		}
-	}
-	activateTab(initial);
 
 	$('.aetheris-cc-ms-sync').on('input change', function () {
 		var seconds = parseFloat($(this).val(), 10);

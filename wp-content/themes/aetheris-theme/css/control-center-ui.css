@@ -1,3 +1,79 @@
+.aetheris-cc-wrap {
+	background: #030014;
+	color: #fff;
+	padding: 24px 28px 48px;
+	border-radius: 20px;
+	max-width: 1100px;
+	margin-top: 12px;
+}
+
+.aetheris-cc-wrap h1 {
+	color: #00d2ff;
+	font-weight: 800;
+	margin-bottom: 8px;
+}
+
+.aetheris-cc-tagline {
+	opacity: 0.75;
+	max-width: 720px;
+	line-height: 1.55;
+	margin: 0 0 24px;
+}
+
+.aetheris-cc-save-hint {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 14px 18px;
+	margin-bottom: 20px;
+	border-radius: 14px;
+	background: rgba(0, 210, 255, 0.08);
+	border: 1px solid rgba(0, 210, 255, 0.25);
+	font-size: 0.85rem;
+}
+
+.aetheris-cc-save-footer {
+	margin-top: 28px;
+	padding-top: 20px;
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.aetheris-cc-wrap .button-primary {
+	background: #00d2ff !important;
+	border: none !important;
+	box-shadow: 0 0 15px rgba(0, 210, 255, 0.35) !important;
+	color: #030014 !important;
+	font-weight: 700 !important;
+	text-shadow: none !important;
+}
+
+.aetheris-cc-tabnav--main {
+	grid-template-columns: repeat(3, 1fr);
+}
+
+.aetheris-cc-tabpanels--nested {
+	margin-top: 12px;
+	padding: 12px 16px 16px;
+	border-radius: 16px;
+	background: rgba(0, 0, 0, 0.15);
+	border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.aetheris-cc-tab--sub {
+	padding: 12px 14px;
+}
+
+.aetheris-cc-tab--sub .aetheris-cc-tab-label {
+	font-size: 0.85rem;
+}
+
+.aetheris-cc-callout--warn {
+	background: rgba(255, 180, 0, 0.1);
+	border-color: rgba(255, 180, 0, 0.35);
+}
+
 .aetheris-cc-section {
 	margin-top: 48px;
 }

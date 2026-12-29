@@ -211,7 +211,7 @@ function aetheris_cc_render_header_panel() {
 		echo '<div class="notice notice-success is-dismissible"><p>Header settings reset to defaults.</p></div>';
 	}
 	?>
-	<p class="aetheris-cc-panel-lead">This controls the <strong>top glass menu bar</strong> only. Empty name or tagline fields fall back to <strong>Settings → General</strong>.</p>
+	<p class="aetheris-cc-panel-lead">Top menu bar only. Leave name or tagline empty to use <strong>Settings → General</strong>.</p>
 
 	<?php aetheris_cc_card_open( 'What to show', 'Turn pieces on or off, then upload a logo if you use one.' ); ?>
 		<tr>

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Demo Importer
  * Description: Full portfolio demo — pages, media, videos, projects, and blog posts (swap dummy data for real).
- * Version: 2.1.0
+ * Version: 2.2.0
  * Author: AI Assistant
  */
 
@@ -13,7 +13,7 @@ require_once __DIR__ . '/includes/class-aetheris-demo-import.php';
 class Aetheris_Demo_Importer_Plugin {
     public function __construct() {
         add_action('init', array($this, 'register_portfolio_cpt'));
-        add_action('admin_menu', array($this, 'add_menu'));
+        add_action( 'admin_menu', array( $this, 'add_menu' ), 100 );
     }
 
     public function register_portfolio_cpt() {
@@ -32,13 +32,17 @@ class Aetheris_Demo_Importer_Plugin {
     }
 
     public function add_menu() {
+        $parent = 'aetheris-control';
+        if ( ! isset( $GLOBALS['admin_page_hooks']['aetheris-control'] ) ) {
+            $parent = 'tools.php';
+        }
         add_submenu_page(
-            'aetheris-control',
+            $parent,
             'Demo Import',
-            'Demo Import',
+            'Aetheris Demo Import',
             'manage_options',
             'aetheris-demo-import',
-            array($this, 'import_page_html')
+            array( $this, 'import_page_html' )
         );
     }
 

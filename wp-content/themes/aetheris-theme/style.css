@@ -49,6 +49,44 @@ body {
     letter-spacing: 1px;
 }
 
+.aetheris-header .wp-block-page-list,
+.aetheris-header .wp-block-pages-list__item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.demo-hero-img img,
+.wp-block-image img {
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.portfolio-grid .card img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    border-radius: 20px;
+    margin-bottom: 16px;
+}
+
+.demo-video video {
+    width: 100%;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pricing-tier {
+    text-align: center;
+}
+
+.pricing-tier .stat-glow-small {
+    font-size: 2.2rem !important;
+}
+
 /* Nebula Background */
 .aetheris-nebula {
     position: fixed !important;

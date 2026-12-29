@@ -1,16 +1,34 @@
 <?php
 /**
  * Plugin Name: Aetheris Demo Importer
- * Description: One-click demo content for the Aetheris AI theme.
- * Version: 1.2.0
+ * Description: Full portfolio demo — pages, media, videos, projects, and blog posts (swap dummy data for real).
+ * Version: 2.0.0
  * Author: AI Assistant
  */
 
 if (!defined('ABSPATH')) exit;
 
-class Aetheris_Demo_Importer {
+require_once __DIR__ . '/includes/class-aetheris-demo-import.php';
+
+class Aetheris_Demo_Importer_Plugin {
     public function __construct() {
+        add_action('init', array($this, 'register_portfolio_cpt'));
         add_action('admin_menu', array($this, 'add_menu'));
+    }
+
+    public function register_portfolio_cpt() {
+        register_post_type('aetheris_project', array(
+            'labels' => array(
+                'name'          => __('Portfolio Projects', 'aetheris'),
+                'singular_name' => __('Project', 'aetheris'),
+            ),
+            'public'       => true,
+            'has_archive'  => true,
+            'rewrite'      => array('slug' => 'portfolio'),
+            'show_in_rest' => true,
+            'supports'     => array('title', 'editor', 'thumbnail', 'excerpt'),
+            'menu_icon'    => 'dashicons-portfolio',
+        ));
     }
 
     public function add_menu() {
@@ -25,109 +43,29 @@ class Aetheris_Demo_Importer {
     }
 
     public function import_page_html() {
-        if (isset($_POST['import_demo'])) {
-            $this->run_import();
-            echo '<div class="updated"><p>Demo content successfully initialized! Homepage and Menu have been configured.</p></div>';
+        $log = array();
+        if (isset($_POST['import_demo']) && check_admin_referer('aetheris_demo_import')) {
+            $importer = new Aetheris_Demo_Import();
+            $log = $importer->run();
         }
         ?>
-        <div class="wrap" style="background: #030014; color: #fff; padding: 30px; border-radius: 20px;">
-            <h1 style="color: #00d2ff;">Aetheris Demo Importer</h1>
-            <p>Click below to generate all required pages, headers, and navigation menus.</p>
+        <div class="wrap" style="background:#030014;color:#fff;padding:30px;border-radius:16px;max-width:900px;">
+            <h1 style="color:#00d2ff;">Aetheris Full Demo Package</h1>
+            <p>Imports <strong>all portfolio pages</strong>, uploads <strong>images to Media Library</strong>, adds <strong>demo videos</strong>, <strong>6 projects</strong>, and <strong>3 blog posts</strong>. Replace text/images later — structure stays.</p>
             <form method="post">
-                <input type="submit" name="import_demo" class="button button-primary" style="background: #9d50bb !important; border: none; height: 50px; padding: 0 40px; font-size: 1.1rem; border-radius: 10px;" value="🚀 Launch Full Website">
+                <?php wp_nonce_field('aetheris_demo_import'); ?>
+                <input type="submit" name="import_demo" class="button button-primary" value="🚀 Import Full Portfolio Demo" style="background:#9d50bb;border:none;height:48px;padding:0 32px;font-size:1rem;border-radius:8px;">
             </form>
+            <?php if (!empty($log)) : ?>
+                <ul style="margin-top:24px;opacity:.85;line-height:1.8;">
+                    <?php foreach ($log as $line) : ?>
+                        <li><?php echo esc_html($line); ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
         </div>
         <?php
     }
-
-    private function run_import() {
-        $pages = [
-            [
-                'title'   => 'Neural Home',
-                'slug'    => 'home',
-                'content' => '<!-- wp:pattern {"slug":"aetheris/full-layout"} /-->',
-                'is_home' => true
-            ],
-            [
-                'title'   => 'Software Solutions',
-                'slug'    => 'software',
-                'content' => '<!-- wp:pattern {"slug":"aetheris/software"} /-->',
-            ],
-            [
-                'title'   => 'Web Services',
-                'slug'    => 'services',
-                'content' => '<!-- wp:pattern {"slug":"aetheris/services"} /-->',
-            ],
-            [
-                'title'   => 'Contact',
-                'slug'    => 'contact',
-                'content' => '<!-- wp:group {"tagName":"main","className":"aetheris-main"} --><main class="wp-block-group aetheris-main"><div class="aetheris-nebula"></div><div class="card glass"><h3>Ready to talk?</h3><p>Reach out via the Neural Interface or email us directly at hi@aetheris.ai</p></div></main><!-- /wp:group -->',
-            ]
-        ];
-
-        $page_ids = [];
-
-        foreach ($pages as $page) {
-            $existing_page = get_page_by_path($page['slug']);
-            if (!$existing_page) {
-                $page_id = wp_insert_post([
-                    'post_title'   => $page['title'],
-                    'post_name'    => $page['slug'],
-                    'post_content' => $page['content'],
-                    'post_status'  => 'publish',
-                    'post_type'    => 'page',
-                ]);
-            } else {
-                $page_id = $existing_page->ID;
-                // Update content just in case
-                wp_update_post([
-                    'ID'           => $page_id,
-                    'post_content' => $page['content']
-                ]);
-            }
-            $page_ids[$page['slug']] = $page_id;
-
-            if (!empty($page['is_home'])) {
-                update_option('show_on_front', 'page');
-                update_option('page_on_front', $page_id);
-            }
-        }
-
-        // Create Navigation Menu (Classic or Block)
-        $this->create_navigation($page_ids);
-
-        flush_rewrite_rules();
-    }
-
-    private function create_navigation($page_ids) {
-        // For Block Themes, we need to create a wp_navigation post type
-        $nav_title = 'Main Navigation';
-        $existing_nav = get_page_by_title($nav_title, OBJECT, 'wp_navigation');
-        
-        $nav_content = '';
-        foreach ($page_ids as $slug => $id) {
-            $nav_content .= sprintf(
-                '<!-- wp:navigation-link {"label":"%s","type":"page","id":%d,"url":"%s","kind":"post-type"} /-->',
-                get_the_title($id),
-                $id,
-                get_permalink($id)
-            );
-        }
-
-        if (!$existing_nav) {
-            wp_insert_post([
-                'post_title'   => $nav_title,
-                'post_content' => $nav_content,
-                'post_status'  => 'publish',
-                'post_type'    => 'wp_navigation',
-            ]);
-        } else {
-            wp_update_post([
-                'ID'           => $existing_nav->ID,
-                'post_content' => $nav_content,
-            ]);
-        }
-    }
 }
 
-new Aetheris_Demo_Importer();
+new Aetheris_Demo_Importer_Plugin();

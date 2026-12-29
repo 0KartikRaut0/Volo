@@ -44,8 +44,32 @@ class Aetheris_AI_Core {
             'reasoning' => ['Initializing heuristic scan...', 'Broadcasting intent to neural nodes...']
         ];
 
+        // Portfolio
+        if (strpos($q, 'portfolio') !== false || strpos($q, 'work') !== false || strpos($q, 'project') !== false) {
+            $res['answer'] = "Opening portfolio archive…";
+            $res['action'] = 'navigate';
+            $res['url'] = home_url('/portfolio/');
+            $res['color'] = '#9d50bb';
+            array_push($res['reasoning'], 'Intent: PORTFOLIO', 'Routing to /portfolio/');
+        }
+        // About
+        elseif (strpos($q, 'about') !== false || strpos($q, 'who') !== false) {
+            $res['answer'] = "Loading mission and team profile…";
+            $res['action'] = 'navigate';
+            $res['url'] = home_url('/about/');
+            $res['color'] = '#00d2ff';
+            array_push($res['reasoning'], 'Intent: ABOUT', 'Routing to /about/');
+        }
+        // Pricing
+        elseif (strpos($q, 'price') !== false || strpos($q, 'pricing') !== false || strpos($q, 'cost') !== false) {
+            $res['answer'] = "Displaying pricing matrices…";
+            $res['action'] = 'navigate';
+            $res['url'] = home_url('/pricing/');
+            $res['color'] = '#00d2ff';
+            array_push($res['reasoning'], 'Intent: PRICING', 'Routing to /pricing/');
+        }
         // 1. Software Intent (Redirect to Page)
-        if (strpos($q, 'software') !== false || strpos($q, 'app') !== false) {
+        elseif (strpos($q, 'software') !== false || strpos($q, 'app') !== false) {
             $res['answer'] = "Redirecting to our Neural Software infrastructure...";
             $res['action'] = 'navigate';
             $res['url'] = site_url('/software/');

@@ -1,6 +1,6 @@
 /**
  * Aetheris AI Core Interactions
- * Version 4.1.0: Home chips, process steps, section reveals
+ * Version 4.2.0: Stack, testimonials, contact form, deep-link prompts
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -134,7 +134,21 @@ document.addEventListener('DOMContentLoaded', () => {
         aiInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') processQuery(aiInput.value);
         });
+        const params = new URLSearchParams(window.location.search);
+        const prompt = params.get('prompt');
+        if (prompt) {
+            aiInput.value = prompt;
+            setTimeout(() => processQuery(prompt), 400);
+        }
     }
+
+    document.querySelectorAll('.contact-prompts .home-chip[data-query]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const q = chip.getAttribute('data-query');
+            if (!q || !window.aetherisVars?.homeUrl) return;
+            window.location.href = `${aetherisVars.homeUrl}?prompt=${encodeURIComponent(q)}`;
+        });
+    });
 
     // Home prompt chips → command bar
     const processQueryRef = processQuery;
@@ -189,6 +203,80 @@ document.addEventListener('DOMContentLoaded', () => {
             { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
         );
         sections.forEach((sec) => io.observe(sec));
+    }
+
+    // Tech stack pills
+    const stackReadout = document.querySelector('#home-stack-readout');
+    document.querySelectorAll('.stack-pill').forEach((pill) => {
+        const activate = () => {
+            document.querySelectorAll('.stack-pill').forEach((p) => p.classList.remove('is-active'));
+            pill.classList.add('is-active');
+            if (stackReadout) {
+                stackReadout.textContent = pill.getAttribute('data-stack') || pill.textContent;
+            }
+        };
+        pill.addEventListener('mouseenter', activate);
+        pill.addEventListener('focus', activate);
+        pill.addEventListener('click', activate);
+    });
+
+    // Testimonials rotation
+    const testimonialCards = document.querySelectorAll('.testimonial-card');
+    const testimonialDots = document.querySelectorAll('.testimonial-dot');
+    let testimonialIndex = 0;
+    const setTestimonial = (idx) => {
+        testimonialIndex = idx;
+        testimonialCards.forEach((card, i) => card.classList.toggle('is-active', i === idx));
+        testimonialDots.forEach((dot, i) => {
+            dot.classList.toggle('is-active', i === idx);
+        });
+    };
+    testimonialDots.forEach((dot) => {
+        dot.addEventListener('click', () => setTestimonial(parseInt(dot.getAttribute('data-index'), 10) || 0));
+    });
+    if (testimonialCards.length > 1) {
+        setInterval(() => {
+            setTestimonial((testimonialIndex + 1) % testimonialCards.length);
+        }, 7000);
+    }
+
+    // Contact form
+    const contactForm = document.querySelector('#aetheris-contact-form');
+    const contactNote = document.querySelector('.contact-form-note--js');
+    if (contactForm) {
+        contactForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (contactNote) {
+                contactNote.hidden = false;
+                contactNote.classList.remove('is-error');
+                contactNote.textContent = 'Sending…';
+            }
+            const data = Object.fromEntries(new FormData(contactForm).entries());
+            try {
+                const response = await fetch(aetherisVars.restUrl + '/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': aetherisVars.nonce,
+                    },
+                    body: JSON.stringify(data),
+                });
+                const json = await response.json();
+                if (!response.ok) {
+                    const errMsg = json.message || json?.data?.message || 'Send failed';
+                    throw new Error(errMsg);
+                }
+                if (contactNote) {
+                    contactNote.textContent = json.message || 'Message sent.';
+                }
+                contactForm.reset();
+            } catch (err) {
+                if (contactNote) {
+                    contactNote.classList.add('is-error');
+                    contactNote.textContent = err.message || 'Could not send. Try the mailto link.';
+                }
+            }
+        });
     }
 
     addLog('Aetheris Master Control online.');

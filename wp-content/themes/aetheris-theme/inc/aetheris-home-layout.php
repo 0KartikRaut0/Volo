@@ -17,7 +17,9 @@ function aetheris_demo_image_defaults() {
         'portfolio_1'      => 'https://picsum.photos/seed/aetheris-p1/900/650',
         'portfolio_2'      => 'https://picsum.photos/seed/aetheris-p2/900/650',
         'portfolio_3'      => 'https://picsum.photos/seed/aetheris-p3/900/650',
+        'portfolio_4'      => 'https://picsum.photos/seed/aetheris-p4/900/650',
         'about_team'       => 'https://picsum.photos/seed/aetheris-team/900/650',
+        'blog_1'           => 'https://picsum.photos/seed/aetheris-blog1/900/500',
     );
 }
 
@@ -44,8 +46,12 @@ function aetheris_home_sections_html() {
     $p1     = esc_url( aetheris_demo_image_url( 'portfolio_1' ) );
     $p2     = esc_url( aetheris_demo_image_url( 'portfolio_2' ) );
     $p3     = esc_url( aetheris_demo_image_url( 'portfolio_3' ) );
+    $p4     = esc_url( aetheris_demo_image_url( 'portfolio_4' ) );
     $team   = esc_url( aetheris_demo_image_url( 'about_team' ) );
+    $blog   = esc_url( aetheris_demo_image_url( 'blog_1' ) );
     $video  = esc_url( aetheris_home_demo_video_url() );
+    $posts_page_id = (int) get_option( 'page_for_posts' );
+    $insights_url  = $posts_page_id ? esc_url( get_permalink( $posts_page_id ) ) : esc_url( home_url( '/insights/' ) );
 
     ob_start();
     ?>
@@ -55,6 +61,14 @@ function aetheris_home_sections_html() {
         <button type="button" class="home-chip" data-query="I need a new website">Websites</button>
         <button type="button" class="home-chip" data-query="What does pricing look like?">Pricing</button>
         <button type="button" class="home-chip" data-query="Show client projects">Portfolio</button>
+        <button type="button" class="home-chip" data-query="Book a discovery call">Book a call</button>
+    </div>
+
+    <div class="home-trust-marquee glass" aria-hidden="true">
+        <div class="home-marquee-track">
+            <span>Series A SaaS</span><span>Fortune 500 IT</span><span>Digital agencies</span><span>Healthcare networks</span><span>Retail brands</span><span>Fintech scale-ups</span>
+            <span>Series A SaaS</span><span>Fortune 500 IT</span><span>Digital agencies</span><span>Healthcare networks</span><span>Retail brands</span><span>Fintech scale-ups</span>
+        </div>
     </div>
 
     <div class="home-mosaic">
@@ -65,6 +79,38 @@ function aetheris_home_sections_html() {
         <div class="card card-minimal card-span-3"><h3>Pricing</h3><p>From $4k websites · $12k MVPs</p><p class="card-cta"><a href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">Plans →</a></p></div>
         <div class="card card-strip card-span-12"><span>Fintech · Health · Retail · B2B SaaS</span><strong>One partner for software, websites &amp; AI</strong></div>
     </div>
+
+    <div class="home-mosaic home-metrics-band">
+        <div class="card card-stat metric-tile card-span-3"><p class="stat-label">Uptime targets</p><p class="stat-glow-small">99.9%</p></div>
+        <div class="card card-minimal metric-tile card-span-3"><p class="stat-label">First proposal</p><p><strong>48h</strong> after discovery</p></div>
+        <div class="card card-outline metric-tile card-span-3"><p class="stat-label">Retainer clients</p><p><strong>60%</strong> renew yearly</p></div>
+        <div class="card card-gradient metric-tile card-span-3"><p class="stat-label">Avg. sprint</p><p><strong>2 wks</strong> demo cadence</p></div>
+    </div>
+
+    <section class="home-section home-spotlight" id="home-spotlight">
+        <h2 class="home-section-title">Featured delivery</h2>
+        <p class="home-section-lead">Deep work sample — same assets as Work &amp; Portfolio archives.</p>
+        <div class="home-mosaic">
+            <a class="card card-featured card-accent card-span-8" href="<?php echo esc_url( home_url( '/work/' ) ); ?>">
+                <img src="<?php echo $p4; ?>" alt="SaaS onboarding platform" loading="lazy">
+                <div class="featured-copy">
+                    <span class="media-kicker">B2B SaaS</span>
+                    <strong>SaaS Onboarding Hub</strong>
+                    <p>Auth, billing, in-app guides, and AI helpdesk — shipped in 14 weeks.</p>
+                    <span class="featured-link">Case study →</span>
+                </div>
+            </a>
+            <div class="card card-glow card-span-4 card-spotlight-stats">
+                <p class="stat-label">Outcome</p>
+                <ul class="spotlight-metrics">
+                    <li><span>Activation</span><strong>+38%</strong></li>
+                    <li><span>Time-to-value</span><strong>−21%</strong></li>
+                    <li><span>Support load</span><strong>−30%</strong></li>
+                </ul>
+                <p class="card-cta"><a href="<?php echo esc_url( home_url( '/software/' ) ); ?>">How we build →</a></p>
+            </div>
+        </div>
+    </section>
 
     <section class="home-section home-video-block" id="home-showreel">
         <h2 class="home-section-title">Product &amp; platform in motion</h2>
@@ -140,6 +186,99 @@ function aetheris_home_sections_html() {
         <p class="process-readout card card-strip card-span-12" id="home-process-readout">Weekly check-ins, transparent budget, one team from prototype to production.</p>
     </section>
 
+    <section class="home-section home-stack-section" id="home-stack">
+        <h2 class="home-section-title">Stack we ship on</h2>
+        <p class="home-section-lead">Hover a layer — common combinations we deploy for clients.</p>
+        <div class="home-stack" role="list">
+            <button type="button" class="stack-pill" data-stack="WordPress · block themes · headless APIs">WordPress</button>
+            <button type="button" class="stack-pill" data-stack="Node &amp; Python services with OpenAPI">Node / Python</button>
+            <button type="button" class="stack-pill" data-stack="Gemini · OpenAI · agent orchestration">LLM / Agents</button>
+            <button type="button" class="stack-pill" data-stack="AWS · GCP · Docker · GitHub Actions">Cloud / CI</button>
+            <button type="button" class="stack-pill" data-stack="PostgreSQL · Redis · event-driven jobs">Data layer</button>
+            <button type="button" class="stack-pill" data-stack="Stripe · HubSpot · Salesforce integrations">Integrations</button>
+        </div>
+        <p class="stack-readout card card-minimal" id="home-stack-readout">WordPress · block themes · headless APIs</p>
+    </section>
+
+    <section class="home-section home-compare-section" id="home-compare">
+        <h2 class="home-section-title">How we&rsquo;re different</h2>
+        <div class="home-mosaic compare-mosaic">
+            <div class="card card-outline compare-col card-span-6">
+                <h3>Typical vendor</h3>
+                <ul class="compare-list compare-list--muted">
+                    <li>Template sites &amp; change-order creep</li>
+                    <li>AI slideware, no production path</li>
+                    <li>Handoff without documentation</li>
+                </ul>
+            </div>
+            <div class="card card-gradient compare-col card-span-6">
+                <h3>Aetheris delivery</h3>
+                <ul class="compare-list compare-list--plus">
+                    <li>Custom systems tied to revenue metrics</li>
+                    <li>Agentic UX + APIs you can operate</li>
+                    <li>Training, runbooks, and retainers</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-section home-testimonials" id="home-testimonials" aria-live="polite">
+        <h2 class="home-section-title">Teams we&rsquo;ve shipped with</h2>
+        <div class="testimonial-stage">
+            <blockquote class="testimonial-card card card-accent is-active" data-index="0">
+                <p>&ldquo;They turned our AI pilot into a product customers pay for — in one quarter.&rdquo;</p>
+                <footer><strong>VP Product</strong> · Fintech</footer>
+            </blockquote>
+            <blockquote class="testimonial-card card card-gradient" data-index="1">
+                <p>&ldquo;Best WordPress performance audit we&rsquo;ve had. Core Web Vitals green in weeks.&rdquo;</p>
+                <footer><strong>Marketing lead</strong> · Retail</footer>
+            </blockquote>
+            <blockquote class="testimonial-card card card-outline" data-index="2">
+                <p>&ldquo;Clear sprints, no jargon. Engineering and design in the same room.&rdquo;</p>
+                <footer><strong>CTO</strong> · Health tech</footer>
+            </blockquote>
+        </div>
+        <div class="testimonial-dots" role="tablist" aria-label="Testimonials">
+            <button type="button" class="testimonial-dot is-active" data-index="0" aria-label="Testimonial 1"></button>
+            <button type="button" class="testimonial-dot" data-index="1" aria-label="Testimonial 2"></button>
+            <button type="button" class="testimonial-dot" data-index="2" aria-label="Testimonial 3"></button>
+        </div>
+    </section>
+
+    <section class="home-section home-faq-section" id="home-faq">
+        <h2 class="home-section-title">Quick answers</h2>
+        <div class="home-faq">
+            <details class="faq-item card card-minimal">
+                <summary>How fast can we start?</summary>
+                <p>Most engagements kick off within 2–3 weeks after discovery. Rush lanes available for focused audits.</p>
+            </details>
+            <details class="faq-item card card-minimal">
+                <summary>Do you only build on WordPress?</summary>
+                <p>No — we ship SaaS, APIs, and AI layers. WordPress is a specialty for marketing and content-heavy products.</p>
+            </details>
+            <details class="faq-item card card-outline">
+                <summary>What about ongoing support?</summary>
+                <p>Retainers cover monitoring, feature work, and model tuning. <a href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">See pricing →</a></p>
+            </details>
+        </div>
+    </section>
+
+    <section class="home-section home-insights-teaser" id="home-insights">
+        <h2 class="home-section-title">From the lab</h2>
+        <div class="home-mosaic">
+            <a class="card card-media card-gradient card-span-6" href="<?php echo $insights_url; ?>">
+                <img src="<?php echo $blog; ?>" alt="Insights article feature" loading="lazy">
+                <span class="media-overlay"><span class="media-kicker">Insights</span><strong>Shipping agentic WordPress</strong></span>
+            </a>
+            <div class="card card-minimal card-span-6 insights-blurb">
+                <h3>Practical notes</h3>
+                <p>Essays on delivery, performance, and applied AI — same tone as our client reviews.</p>
+                <p class="card-cta"><a href="<?php echo $insights_url; ?>">Read insights →</a></p>
+                <button type="button" class="home-chip" data-query="Show me insights and articles">Find articles via AI</button>
+            </div>
+        </div>
+    </section>
+
     <section class="home-section home-team-teaser" id="home-about-teaser">
         <div class="home-mosaic">
             <div class="card card-team card-span-5">
@@ -153,6 +292,10 @@ function aetheris_home_sections_html() {
             </div>
         </div>
     </section>
+
+    <div class="home-logo-wall">
+        <span class="logo-cell glass">Nexus</span><span class="logo-cell glass">Orbit Health</span><span class="logo-cell glass">RetailNext</span><span class="logo-cell glass">Pulse HQ</span><span class="logo-cell glass">Ledgerly</span>
+    </div>
 
     <section class="home-section home-cta-block" id="home-contact-cta">
         <div class="card card-strip card-span-12 home-cta-strip">

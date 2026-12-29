@@ -28,6 +28,7 @@ class Aetheris_Demo_Import {
         $page_map = $this->import_pages();
         $this->create_classic_menu( $page_map );
         $this->refresh_home_page( $page_map );
+        $this->refresh_contact_page( $page_map );
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
@@ -226,11 +227,9 @@ class Aetheris_Demo_Import {
         );
 
         $contact = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Contact</h1>
-<div class="card glass"><h3>Book a discovery call</h3>
-<p><strong>Email:</strong> hello@aetheris.ai<br><strong>Hours:</strong> Mon–Fri, 9:00–18:00 (your timezone on request)</p>
-<p>Tell us about your product, timeline, and budget range. We reply within one business day.</p>
-<p><em>Tip: On the home page command bar, type &quot;pricing&quot; or &quot;services&quot; for instant navigation.</em></p></div>'
+            function_exists( 'aetheris_contact_sections_html' )
+                ? aetheris_contact_sections_html()
+                : '<h1>Contact</h1><p>hello@aetheris.ai</p>'
         );
 
         $pages = array(
@@ -376,6 +375,24 @@ class Aetheris_Demo_Import {
             return;
         }
         $this->log[] = 'Home updated with video, gallery, and interactive sections.';
+    }
+
+    private function refresh_contact_page( $map ) {
+        if ( empty( $map['contact'] ) || ! function_exists( 'aetheris_contact_sections_html' ) ) {
+            return;
+        }
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['contact'],
+                'post_content' => $this->wrap_main( aetheris_contact_sections_html() ),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'Contact refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'Contact page upgraded with form and rich layout.';
     }
 
     private function portfolio_grid_preview() {

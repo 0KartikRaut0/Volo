@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: Essential Agentic logic for site navigation and Intent Engine fallback.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Author: AI Assistant
  */
 
@@ -19,6 +19,42 @@ class Aetheris_AI_Core {
             'callback' => array($this, 'handle_query'),
             'permission_callback' => '__return_true'
         ));
+
+        register_rest_route( 'aetheris/v1', '/contact', array(
+            'methods'             => 'POST',
+            'callback'            => array( $this, 'handle_contact' ),
+            'permission_callback' => '__return_true',
+        ) );
+    }
+
+    public function handle_contact( $request ) {
+        $nonce = $request->get_header( 'X-WP-Nonce' );
+        if ( ! $nonce || ! wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+            return new WP_Error( 'forbidden', 'Invalid nonce', array( 'status' => 403 ) );
+        }
+
+        $params  = $request->get_json_params();
+        $name    = isset( $params['name'] ) ? sanitize_text_field( $params['name'] ) : '';
+        $email   = isset( $params['email'] ) ? sanitize_email( $params['email'] ) : '';
+        $company = isset( $params['company'] ) ? sanitize_text_field( $params['company'] ) : '';
+        $budget  = isset( $params['budget'] ) ? sanitize_text_field( $params['budget'] ) : '';
+        $message = isset( $params['message'] ) ? sanitize_textarea_field( $params['message'] ) : '';
+
+        if ( ! $name || ! $email || ! is_email( $email ) || ! $message ) {
+            return new WP_Error( 'invalid', 'Name, valid email, and message are required.', array( 'status' => 400 ) );
+        }
+
+        $to      = get_option( 'admin_email' );
+        $subject = sprintf( '[Aetheris] Project inquiry from %s', $name );
+        $body    = "Name: {$name}\nEmail: {$email}\nCompany: {$company}\nBudget: {$budget}\n\n{$message}";
+        $headers = array( 'Reply-To: ' . $name . ' <' . $email . '>' );
+
+        $sent = wp_mail( $to, $subject, $body, $headers );
+        if ( ! $sent ) {
+            return new WP_Error( 'mail_failed', 'Could not send message. Try email directly.', array( 'status' => 500 ) );
+        }
+
+        return rest_ensure_response( array( 'ok' => true, 'message' => 'Thanks — we will reply within one business day.' ) );
     }
 
     public function handle_query($request) {

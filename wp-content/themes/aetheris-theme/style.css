@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.4.0
+Version: 3.5.0
 Author: AI Assistant
 */
 
@@ -691,4 +691,425 @@ body {
         opacity: 1;
         transform: translateY(0);
     }
+}
+
+/* Marquee, spotlight, stack, testimonials, FAQ */
+.home-trust-marquee {
+    width: 100%;
+    max-width: 1100px;
+    padding: 14px 0;
+    margin-bottom: 18px;
+    border-radius: 100px;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+.home-marquee-track {
+    display: flex;
+    gap: 3rem;
+    width: max-content;
+    animation: aetheris-marquee 32s linear infinite;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    opacity: 0.75;
+}
+
+.home-marquee-track span {
+    white-space: nowrap;
+}
+
+@keyframes aetheris-marquee {
+    to { transform: translateX(-50%); }
+}
+
+.home-metrics-band .metric-tile {
+    padding: 20px !important;
+    text-align: center;
+}
+
+.card-featured {
+    position: relative;
+    padding: 0 !important;
+    overflow: hidden;
+    min-height: 320px;
+    text-decoration: none;
+    color: #fff;
+    display: block;
+}
+
+.card-featured img {
+    width: 100%;
+    height: 100%;
+    min-height: 320px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.card-featured:hover img {
+    transform: scale(1.04);
+}
+
+.card-featured .featured-copy {
+    position: absolute;
+  left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 28px;
+    background: linear-gradient(transparent, rgba(3, 0, 20, 0.95));
+}
+
+.featured-link {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.card-glow {
+    background: radial-gradient(circle at 30% 20%, rgba(0, 210, 255, 0.2), transparent 55%),
+        rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(0, 210, 255, 0.25) !important;
+}
+
+.spotlight-metrics {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.spotlight-metrics li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.85rem;
+}
+
+.spotlight-metrics strong {
+    color: var(--accent);
+}
+
+.home-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    max-width: 900px;
+    margin: 0 auto 16px;
+}
+
+.stack-pill {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    border-radius: 100px;
+    padding: 10px 18px;
+    font-size: 0.75rem;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.stack-pill:hover,
+.stack-pill.is-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 24px rgba(0, 210, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+.stack-readout {
+    max-width: 720px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 16px 24px !important;
+    font-size: 0.9rem;
+}
+
+.compare-list {
+    margin: 12px 0 0;
+    padding-left: 1.2rem;
+    line-height: 1.7;
+}
+
+.compare-list--muted {
+    opacity: 0.75;
+}
+
+.compare-list--plus li::marker {
+    color: var(--accent);
+}
+
+.testimonial-stage {
+    position: relative;
+    min-height: 200px;
+    max-width: 720px;
+    margin: 0 auto 16px;
+}
+
+.testimonial-card {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    transform: translateY(12px);
+}
+
+.testimonial-card.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    position: relative;
+}
+
+.testimonial-card footer {
+    margin-top: 16px;
+    font-size: 0.8rem;
+    opacity: 0.8;
+}
+
+.testimonial-dots {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.testimonial-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    padding: 0;
+}
+
+.testimonial-dot.is-active {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+}
+
+.home-faq {
+    display: grid;
+    gap: 12px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-item summary {
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+}
+
+.faq-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq-item[open] summary {
+    color: var(--accent);
+}
+
+.faq-item p {
+    margin: 12px 0 0;
+    opacity: 0.85;
+    line-height: 1.6;
+}
+
+.insights-blurb {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.home-logo-wall {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.logo-cell {
+    padding: 12px 22px;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.85;
+}
+
+/* Contact page */
+.aetheris-main .contact-hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 12px;
+}
+
+.contact-eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.65rem;
+    color: var(--accent);
+    margin: 0 0 8px;
+}
+
+.contact-title {
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    margin: 0 0 12px;
+    font-weight: 800;
+}
+
+.contact-lead {
+    opacity: 0.85;
+    line-height: 1.6;
+    margin: 0 0 8px;
+}
+
+.contact-mosaic {
+    margin-top: 12px;
+}
+
+.contact-form-note {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 12px 20px;
+    border-radius: 16px;
+    background: rgba(50, 205, 50, 0.12);
+    border: 1px solid rgba(50, 205, 50, 0.35);
+}
+
+.contact-form-note.is-error {
+    background: rgba(255, 75, 43, 0.12);
+    border-color: rgba(255, 75, 43, 0.35);
+}
+
+.contact-form h3 {
+    margin-top: 0;
+}
+
+.contact-form-sub {
+    font-size: 0.8rem;
+    opacity: 0.65;
+    margin: 0 0 20px;
+}
+
+.contact-field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 700px) {
+    .contact-field-grid { grid-template-columns: 1fr; }
+}
+
+.contact-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.contact-field--full {
+    margin-top: 16px;
+}
+
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+    font-family: inherit;
+    font-size: 1rem;
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.contact-field textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.contact-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.contact-submit {
+    border: none;
+    cursor: pointer;
+}
+
+.contact-mail-fallback {
+    font-size: 0.8rem;
+    opacity: 0.75;
+    color: var(--accent);
+}
+
+.contact-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.contact-side-visual img {
+    width: 100%;
+    border-radius: 20px;
+    object-fit: cover;
+    max-height: 200px;
+}
+
+.contact-channel-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.contact-channel-list li {
+    margin-bottom: 12px;
+}
+
+.channel-kicker {
+    display: block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    opacity: 0.55;
+}
+
+.contact-steps-list {
+    margin: 8px 0 0;
+    padding-left: 1.2rem;
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.contact-map-teaser {
+    flex-direction: column;
+    text-align: center;
+    margin-top: 8px;
+}
+
+.contact-faq {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.card-span-4.contact-map-teaser {
+    width: 100%;
+    max-width: 1100px;
 }

@@ -1,8 +1,10 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.3.0
+ * Version: 3.4.0
  */
+
+require_once get_template_directory() . '/inc/aetheris-home-layout.php';
 
 function aetheris_setup() {
     add_theme_support('wp-block-styles');
@@ -24,29 +26,7 @@ function aetheris_setup() {
         array(
             'title'       => __( 'Aetheris God-Tier Layout', 'aetheris' ),
             'categories'  => array( 'aetheris' ),
-            'content'     => '<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"className":"aetheris-main"} -->
-<main class="wp-block-group aetheris-main">
-    <div class="aetheris-nebula"></div>
-    <div class="thought-log" id="aetheris-thought-log"></div>
-    <div class="ai-command-bar-container">
-        <div class="ai-command-bar glass">
-            <span class="icon">✧</span>
-            <input type="text" placeholder="Ask about software, websites, pricing, or our work…" id="aetheris-ai-input">
-            <span class="mic-btn" id="aetheris-mic-btn" title="Voice Command">🎤</span>
-        </div>
-    </div>
-    <p class="has-text-align-center home-lead">Custom software, AI-powered websites, and long-term support for product teams.</p>
-    <!-- wp:html -->
-    <div class="home-mosaic">
-        <div class="card card-accent card-software card-span-8"><h3>Custom software</h3><p>SaaS platforms, client portals, and APIs — discovery, UX, engineering, and DevOps.</p><p class="card-cta"><a href="/software/">Software capabilities →</a></p></div>
-        <div class="card card-stat card-delivery card-span-4"><p class="stat-label">Shipped</p><p class="stat-glow-small">120+</p><p>Products &amp; sites delivered</p></div>
-        <div class="card card-gradient card-web-services card-span-5"><h3>Websites &amp; AI UX</h3><p>WordPress, agentic interfaces, automation, and conversion-focused launches.</p><p class="card-cta"><a href="/services/">Web services →</a></p></div>
-        <div class="card card-outline card-portfolio card-span-4"><h3>Client work</h3><p>Fintech, retail, health &amp; B2B SaaS case studies.</p><p class="card-cta"><a href="/work/">See portfolio →</a></p></div>
-        <div class="card card-minimal card-span-3"><h3>Pricing</h3><p>From $4k websites · $12k MVPs</p><p class="card-cta"><a href="/pricing/">Plans →</a></p></div>
-        <div class="card card-strip card-span-12"><span>Fintech · Health · Retail · B2B SaaS</span><strong>One partner for software, websites &amp; AI</strong></div>
-    </div>
-    <!-- /wp:html -->
-</main><!-- /wp:group -->',
+            'content'     => aetheris_get_home_page_block_content(),
         )
     );
 }
@@ -54,12 +34,12 @@ add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.3.1');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.4.0');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
     
-    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.3.0', true);
+    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.4.0', true);
     
     wp_localize_script('aetheris-ai-core', 'aetherisVars', array(
         'restUrl' => esc_url_raw(rest_url('aetheris/v1')),

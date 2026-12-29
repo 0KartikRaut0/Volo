@@ -1,6 +1,6 @@
 /**
  * Aetheris AI Core Interactions
- * Version 4.0.0: Controlled by Aetheris Control Center
+ * Version 4.1.0: Home chips, process steps, section reveals
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 1. Initial Animations
-    gsap.from('.card', { duration: 1.2, y: 30, stagger: 0.1, ease: 'power3.out' });
+    gsap.from('.home-prompt-row, .home-mosaic > .card', { duration: 1.2, y: 30, stagger: 0.08, ease: 'power3.out' });
     if (nebula) {
         gsap.to(nebula, { duration: 40, scale: 1.2, rotate: 10, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
@@ -134,6 +134,61 @@ document.addEventListener('DOMContentLoaded', () => {
         aiInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') processQuery(aiInput.value);
         });
+    }
+
+    // Home prompt chips → command bar
+    const processQueryRef = processQuery;
+    document.querySelectorAll('.home-chip[data-query]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const q = chip.getAttribute('data-query');
+            if (!q || !aiInput) return;
+            aiInput.focus();
+            aiInput.value = q;
+            gsap.fromTo(aiBar, { scale: 1 }, { scale: 1.02, duration: 0.15, yoyo: true, repeat: 1 });
+            processQueryRef(q);
+        });
+    });
+
+    // Delivery process steps
+    const processCopy = [
+        'Weekly check-ins, transparent budget, one team from prototype to production.',
+        'Workshops, UX flows, and content hierarchy before we write production code.',
+        'Sprint demos, automated tests, and staging URLs you can share with stakeholders.',
+        'Production deploy, handoff docs, editor training, and optional retainer support.',
+    ];
+    const processSteps = document.querySelectorAll('.process-step');
+    const readout = document.querySelector('#home-process-readout');
+    processSteps.forEach((step) => {
+        step.addEventListener('click', () => {
+            const idx = parseInt(step.getAttribute('data-step'), 10) || 0;
+            processSteps.forEach((s) => {
+                s.classList.remove('is-active');
+                s.setAttribute('aria-selected', 'false');
+            });
+            step.classList.add('is-active');
+            step.setAttribute('aria-selected', 'true');
+            if (readout && processCopy[idx]) {
+                readout.textContent = processCopy[idx];
+                gsap.fromTo(readout, { opacity: 0.4 }, { opacity: 1, duration: 0.35 });
+            }
+        });
+    });
+
+    // Scroll reveal for lower sections
+    const sections = document.querySelectorAll('.home-section');
+    if (sections.length && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('reveal-in');
+                        io.unobserve(entry.target);
+                    }
+                });
+            },
+            { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+        );
+        sections.forEach((sec) => io.observe(sec));
     }
 
     addLog('Aetheris Master Control online.');

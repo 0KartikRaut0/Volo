@@ -27,6 +27,7 @@ class Aetheris_Demo_Import {
         $this->import_all_media();
         $page_map = $this->import_pages();
         $this->create_classic_menu( $page_map );
+        $this->refresh_home_page( $page_map );
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
@@ -74,6 +75,12 @@ class Aetheris_Demo_Import {
                 $this->log[] = "Sideloaded image: {$key}";
             }
         }
+
+        update_option( 'aetheris_demo_image_urls', $this->media );
+        update_option(
+            'aetheris_demo_video_url',
+            'https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-background-27447-large.mp4'
+        );
     }
 
     private function import_local_file($path, $filename) {
@@ -134,7 +141,9 @@ class Aetheris_Demo_Import {
     }
 
     private function import_pages() {
-        $home = '<!-- wp:pattern {"slug":"aetheris/full-layout"} /-->';
+        $home = function_exists( 'aetheris_get_home_page_block_content' )
+            ? aetheris_get_home_page_block_content()
+            : '<!-- wp:pattern {"slug":"aetheris/full-layout"} /-->';
 
         $services_hub = $this->wrap_main(
             '<h1 class="has-text-align-center" style="font-size:3.5rem">Services</h1>
@@ -348,6 +357,25 @@ class Aetheris_Demo_Import {
         );
         update_option( 'aetheris_primary_menu_id', $menu_id );
         $this->log[] = 'Classic menu created (' . $menu_name . ', ID ' . $menu_id . ').';
+    }
+
+    private function refresh_home_page( $map ) {
+        if ( empty( $map['home'] ) || ! function_exists( 'aetheris_get_home_page_block_content' ) ) {
+            return;
+        }
+        update_option( 'aetheris_demo_image_urls', $this->media );
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['home'],
+                'post_content' => aetheris_get_home_page_block_content(),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'Home refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'Home updated with video, gallery, and interactive sections.';
     }
 
     private function portfolio_grid_preview() {

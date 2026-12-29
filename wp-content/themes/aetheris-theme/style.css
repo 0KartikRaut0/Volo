@@ -1,17 +1,13 @@
 /*
 Theme Name: Aetheris AI
-Theme URI: https://example.com/aetheris
+Version: 3.0.0
 Author: AI Assistant
-Description: A non-traditional, AI-oriented WordPress block theme with glassmorphism and bento grids.
-Version: 2.1.0
-License: GNU General Public License v2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Text Domain: aetheris
 */
 
 /* Core Layout */
 body {
     overflow-x: hidden;
+    background-color: #030014;
 }
 
 .aetheris-main {
@@ -30,176 +26,137 @@ body {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: var(--wp--preset--gradient--ai-gradient);
+    background: radial-gradient(circle at 20% 30%, rgba(0, 210, 255, 0.25) 0%, transparent 50%), radial-gradient(circle at 80% 70%, rgba(157, 80, 187, 0.25) 0%, transparent 50%);
     filter: blur(100px);
     z-index: -1;
     pointer-events: none;
+    opacity: 0.8;
 }
 
-/* Glassmorphism */
+/* Glassmorphism - Strengthened */
 .glass {
-    background: rgba(255, 255, 255, 0.02) !important;
-    backdrop-filter: blur(25px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5);
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(30px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 15px 50px 0 rgba(0, 0, 0, 0.6);
 }
 
-/* AI Command Bar - REDESIGNED for modern agentic look */
+/* AI Command Bar */
 .ai-command-bar-container {
     width: 100%;
-    max-width: 900px; /* Wider for full bar utilization */
-    margin-bottom: 100px !important;
+    max-width: 850px;
+    margin-bottom: 80px !important;
     position: relative;
-    padding: 0 20px;
 }
 
 .ai-command-bar {
-    padding: 15px 40px !important;
-    border-radius: 100px !important; /* Fully pill-shaped */
+    padding: 15px 35px !important;
+    border-radius: 100px !important;
     display: flex;
     align-items: center;
     border: 1px solid rgba(0, 210, 255, 0.3) !important;
-    background: rgba(255, 255, 255, 0.03) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
     backdrop-filter: blur(30px) !important;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 0 40px rgba(0, 210, 255, 0.1);
-}
-
-.ai-command-bar:hover, .ai-command-bar:focus-within {
-    border-color: var(--wp--preset--color--accent) !important;
-    box-shadow: 0 0 60px rgba(0, 210, 255, 0.2);
-    background: rgba(255, 255, 255, 0.05) !important;
+    transition: all 0.4s ease;
 }
 
 .ai-command-bar .icon {
-    color: var(--wp--preset--color--accent);
-    margin-right: 20px;
-    font-size: 1.4rem;
-    filter: drop-shadow(0 0 5px var(--wp--preset--color--accent));
+    color: #00d2ff;
+    margin-right: 15px;
+    font-size: 1.2rem;
 }
 
 .ai-command-bar input {
     background: transparent;
     border: none;
-    color: #fff;
-    font-size: 1.3rem;
+    color: white;
+    font-size: 1.2rem;
     width: 100%;
     outline: none;
-    font-weight: 300;
-    letter-spacing: 0.5px;
-}
-
-.ai-command-bar input::placeholder {
-    color: rgba(255, 255, 255, 0.3);
 }
 
 .ai-command-bar .mic-btn {
     cursor: pointer;
-    margin-left: 20px;
-    color: var(--wp--preset--color--accent);
+    margin-left: 15px;
+    color: #00d2ff;
     opacity: 0.5;
-    font-size: 1.4rem;
-    transition: all 0.3s ease;
-}
-
-.ai-command-bar .mic-btn:hover {
-    opacity: 1;
-    transform: scale(1.1);
+    font-size: 1.2rem;
+    transition: opacity 0.3s;
 }
 
 .ai-command-bar .mic-btn.active {
     opacity: 1;
     color: #ff4b2b;
-    animation: mic-pulse 1.5s infinite;
+    animation: mic-glow 1s infinite alternate;
 }
 
-@keyframes mic-pulse {
-    0% { transform: scale(1); filter: drop-shadow(0 0 0px red); }
-    50% { transform: scale(1.2); filter: drop-shadow(0 0 15px red); }
-    100% { transform: scale(1); filter: drop-shadow(0 0 0px red); }
+@keyframes mic-glow {
+    from { filter: drop-shadow(0 0 2px red); }
+    to { filter: drop-shadow(0 0 10px red); }
 }
 
-/* Thought Log Terminal */
+/* Thought Log */
 .thought-log {
     position: fixed;
-    right: 40px;
+    right: 30px;
     top: 50%;
     transform: translateY(-50%);
-    width: 280px;
-    height: 450px;
-    background: rgba(0, 0, 0, 0.6);
+    width: 260px;
+    height: 420px;
+    background: rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(15px);
     border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 25px;
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
-    font-size: 0.75rem;
-    color: var(--wp--preset--color--accent);
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 50;
+    padding: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: #00d2ff;
+    z-index: 100;
     border-radius: 20px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-}
-
-.thought-log::before {
-    content: "LOG_TERMINAL v2.1";
-    display: block;
-    margin-bottom: 15px;
-    font-weight: bold;
-    opacity: 0.3;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 5px;
+    pointer-events: none;
 }
 
 .thought-log div {
-    margin-bottom: 10px;
-    opacity: 0;
-    line-height: 1.4;
+    margin-bottom: 8px;
+    border-left: 2px solid #00d2ff;
+    padding-left: 10px;
 }
 
 /* Bento Grid */
 .bento-grid, .bento-grid-row-2 {
     width: 100%;
     max-width: 1100px;
-    gap: 25px !important;
-    margin-bottom: 25px !important;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
 }
 
 .card {
-    padding: 35px !important;
-    height: 100%;
-    transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    padding: 30px !important;
     border-radius: 30px !important;
+    transition: transform 0.3s ease;
 }
 
 .card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(255, 255, 255, 0.2) !important;
-    background: rgba(255, 255, 255, 0.04) !important;
+    transform: translateY(-5px);
 }
 
 .card h3 {
     margin-top: 0 !important;
-    font-size: 0.85rem !important;
+    font-size: 0.8rem !important;
     text-transform: uppercase;
-    letter-spacing: 3px;
-    color: var(--wp--preset--color--accent);
-    opacity: 0.8;
+    letter-spacing: 2px;
+    color: #00d2ff;
 }
 
 .stat-glow {
     font-size: 3.5rem !important;
     font-weight: 800;
-    margin: 15px 0 !important;
-    background: linear-gradient(to right, var(--wp--preset--color--accent), var(--wp--preset--color--vivid-purple));
+    background: linear-gradient(to right, #00d2ff, #9d50bb);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.2));
 }
 
 .stat-glow-small {
     font-size: 2.5rem !important;
     font-weight: 700;
-    color: var(--wp--preset--color--accent);
-    filter: drop-shadow(0 0 5px rgba(0, 210, 255, 0.3));
+    color: #00d2ff;
 }

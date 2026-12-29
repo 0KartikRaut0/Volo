@@ -1,7 +1,6 @@
 /**
  * Aetheris AI Core Interactions
- * Level 3: Refined UI, Voice, Thought Log, and Modular AI Support
- * (3D Tilt removed as per user request)
+ * Level 3: Refined UI, Fixed Fading, and Robust Hue Shifts
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,10 +11,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const micBtn = document.querySelector('#aetheris-mic-btn');
     const cards = document.querySelectorAll('.card');
 
-    // 1. Initial Animations
-    gsap.from('.card', { duration: 1.2, y: 40, opacity: 0, stagger: 0.1, ease: 'power3.out' });
+    // 1. Initial Reveal Animations (Fix: Removed opacity:0 to prevent fading issues)
+    gsap.from('.card', { 
+        duration: 1.2, 
+        y: 30, 
+        stagger: 0.1, 
+        ease: 'power3.out',
+        clearProps: "all" // Clears GSAP styles after animation
+    });
+
     if (nebula) {
-        gsap.to(nebula, { duration: 40, scale: 1.3, rotate: 15, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+        gsap.to(nebula, { 
+            duration: 40, 
+            scale: 1.2, 
+            rotate: 10, 
+            repeat: -1, 
+            yoyo: true, 
+            ease: 'sine.inOut' 
+        });
     }
 
     // 2. Thought Log Logic
@@ -23,8 +36,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!thoughtLog) return;
         const logItem = document.createElement('div');
         logItem.innerText = `> ${message.toUpperCase()}`;
+        logItem.style.opacity = "0.7";
         thoughtLog.prepend(logItem);
-        gsap.to(logItem, { opacity: 0.7, y: 5, duration: 0.3 });
         
         // Remove old logs
         if (thoughtLog.children.length > 12) {
@@ -42,12 +55,12 @@ document.addEventListener('DOMContentLoaded', () => {
             recognition.start();
             micBtn.classList.add('active');
             addLog('Voice module activated. Listening...');
-            gsap.to(aiBar, { scale: 1.02, duration: 0.3 });
+            gsap.to(aiBar, { scale: 1.01, duration: 0.3 });
         });
 
         recognition.onresult = (event) => {
             const transcript = event.results[0][0].transcript;
-            aiInput.value = transcript;
+            if (aiInput) aiInput.value = transcript;
             micBtn.classList.remove('active');
             gsap.to(aiBar, { scale: 1, duration: 0.3 });
             processQuery(transcript);
@@ -60,11 +73,19 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    const getHueShift = (color) => {
+        const c = color.toLowerCase();
+        if (c.includes('ff4b2b')) return 160; // Red
+        if (c.includes('32cd32')) return 100; // Green
+        if (c.includes('9d50bb')) return 280; // Purple
+        return 0; // Default Cyan
+    };
+
     // 4. Query Processing
     const processQuery = async (query) => {
         if (!query || query.includes('...')) return;
 
-        aiInput.value = 'THINKING...';
+        if (aiInput) aiInput.value = 'THINKING...';
         addLog(`Analyzing intent: "${query}"`);
         
         gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 60px rgba(157, 80, 187, 0.4)', duration: 0.4 });
@@ -81,28 +102,38 @@ document.addEventListener('DOMContentLoaded', () => {
             // Log reasoning
             if (data.reasoning) {
                 data.reasoning.forEach((reason, index) => {
-                    setTimeout(() => addLog(reason), index * 400);
+                    setTimeout(() => addLog(reason), index * 300);
                 });
             }
 
             // Typing effect for answer
-            aiInput.value = '';
-            let i = 0;
-            const typeText = () => {
-                if (i < data.answer.length) {
-                    aiInput.value += data.answer.charAt(i);
-                    i++;
-                    setTimeout(typeText, 15);
-                }
-            };
-            setTimeout(typeText, data.reasoning ? data.reasoning.length * 400 : 0);
+            if (aiInput) {
+                aiInput.value = '';
+                let i = 0;
+                const typeText = () => {
+                    if (i < data.answer.length) {
+                        aiInput.value += data.answer.charAt(i);
+                        i++;
+                        setTimeout(typeText, 15);
+                    }
+                };
+                setTimeout(typeText, data.reasoning ? data.reasoning.length * 300 : 0);
+            }
 
-            // Visuals
+            // VIVID VISUAL FEEDBACK
             if (data.color) {
                 const hue = getHueShift(data.color);
-                gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}aa`, duration: 0.8 });
+                gsap.to(aiBar, { 
+                    borderColor: data.color, 
+                    boxShadow: `0 0 60px ${data.color}aa`, 
+                    duration: 0.8 
+                });
                 if (nebula) {
-                    gsap.to(nebula, { filter: `blur(80px) hue-rotate(${hue}deg) saturate(2)`, duration: 2.5 });
+                    gsap.to(nebula, { 
+                        filter: `blur(100px) hue-rotate(${hue}deg) saturate(2)`, 
+                        opacity: 1,
+                        duration: 2.5 
+                    });
                 }
             }
 
@@ -112,22 +143,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     const target = document.querySelector(data.target);
                     if (target) {
                         gsap.to(window, { duration: 1.5, scrollTo: { y: target, offsetY: 130 }, ease: 'power3.inOut' });
-                        gsap.fromTo(target, { outline: `0px solid ${data.color}00` }, { outline: `4px solid ${data.color}ff`, scale: 1.04, duration: 0.5, yoyo: true, repeat: 1 });
+                        gsap.fromTo(target, { outline: `0px solid ${data.color}00` }, { outline: `4px solid ${data.color}ff`, scale: 1.02, duration: 0.5, yoyo: true, repeat: 1 });
                     }
                 }, 1000);
             }
         } catch (error) {
-            aiInput.value = 'ERROR: SYSTEM_DISCONNECT';
+            if (aiInput) aiInput.value = 'ERROR: SYSTEM_DISCONNECT';
             addLog('Critical connection error.');
         }
-    };
-
-    const getHueShift = (color) => {
-        const c = color.toLowerCase();
-        if (c === '#ff4b2b') return 160;
-        if (c === '#32cd32') return 100;
-        if (c === '#9d50bb') return 290;
-        return 0;
     };
 
     if (aiInput) {

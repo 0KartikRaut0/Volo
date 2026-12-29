@@ -21,7 +21,7 @@ function aetheris_pricing_plans() {
             'highlight'   => false,
             'summary'     => 'Custom block theme, conversion-focused pages, and launch support for marketing teams.',
             'includes'    => array(
-                'Up to 6 core pages + blog/insights template',
+                'Up to 6 core pages + launch template',
                 'Custom FSE theme & pattern library',
                 'SEO basics, analytics, consent banner',
                 '30-day hypercare after launch',

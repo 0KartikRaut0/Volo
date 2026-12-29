@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.6.9
+Version: 3.8.0
 Author: AI Assistant
 */
 
@@ -64,41 +64,37 @@ body {
     gap: 16px;
 }
 
-/* Wordmark + tagline (stacked — keeps nav room in the pill) */
+/* Header brand — logo, wordmark, tagline (Control Center) */
 .aetheris-brand {
     flex: 0 0 auto;
     min-width: 0;
-    max-width: min(240px, 38vw);
+    max-width: min(280px, 42vw);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3px;
+    gap: 6px;
 }
 
+.aetheris-brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    width: 100%;
+}
+
+.aetheris-brand-wordmark,
 .aetheris-brand .wp-block-site-title {
     margin: 0;
-    white-space: nowrap;
     line-height: 1.15;
+    white-space: nowrap;
 }
 
-.aetheris-brand .wp-block-site-title a {
-    color: inherit;
-    text-decoration: none;
-}
-
-.aetheris-brand .wp-block-site-tagline,
-.aetheris-brand-tagline {
+.aetheris-brand-tagline,
+.aetheris-brand .wp-block-site-tagline {
     margin: 0;
-    opacity: 0.62;
-    font-size: 0.65rem !important;
     line-height: 1.35;
-    letter-spacing: 0.04em;
-    font-weight: 400;
     white-space: normal;
-}
-
-.aetheris-brand .wp-block-site-tagline:empty {
-    display: none;
 }
 
 .aetheris-header .aetheris-nav {
@@ -306,6 +302,23 @@ body {
 }
 
 /* Nebula Background */
+.aetheris-company-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image: var(--aetheris-site-bg-url);
+    background-size: var(--aetheris-site-bg-size, cover);
+    background-position: var(--aetheris-site-bg-position, center center);
+    background-repeat: no-repeat;
+    opacity: var(--aetheris-site-bg-opacity, 0.14);
+    filter: blur(var(--aetheris-site-bg-blur, 0));
+}
+
+.aetheris-company-bg.is-fixed {
+    background-attachment: fixed;
+}
+
 .aetheris-nebula {
     position: fixed !important;
     top: 0;
@@ -1997,4 +2010,151 @@ body {
 .aetheris-social-stat code {
     font-size: 0.75rem;
     opacity: 0.85;
+}
+
+/* Site loader (Control Center) */
+html.aetheris-loader-active {
+    overflow: hidden;
+}
+
+.aetheris-site-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 0, 20, 0.92);
+    transition: opacity var(--aetheris-loader-fade, 0.5s) ease, visibility var(--aetheris-loader-fade, 0.5s) ease;
+}
+
+.aetheris-site-loader.is-hiding {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.aetheris-site-loader-bg {
+    position: absolute;
+    inset: 0;
+    background-image: var(--aetheris-loader-bg-url);
+    background-size: cover;
+    background-position: center;
+    opacity: var(--aetheris-loader-bg-opacity, 0.35);
+    pointer-events: none;
+}
+
+.aetheris-site-loader-panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 36px 44px !important;
+    border-radius: 28px !important;
+    max-width: min(90vw, 420px);
+    text-align: center;
+    opacity: var(--aetheris-loader-panel-opacity, 0.88);
+    backdrop-filter: blur(var(--aetheris-loader-panel-blur, 24px)) !important;
+}
+
+.aetheris-loader-brand {
+    max-width: 100%;
+    align-items: center !important;
+}
+
+.aetheris-loader-brand .aetheris-brand-wordmark {
+    white-space: normal;
+}
+
+.aetheris-loader-fallback {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.aetheris-site-loader-indicator {
+    width: 48px;
+    height: 48px;
+}
+
+.aetheris-site-loader--shape-ring .aetheris-site-loader-indicator {
+    border: 3px solid rgba(255, 255, 255, 0.15);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: aetheris-spin 0.9s linear infinite;
+}
+
+.aetheris-site-loader--shape-circle .aetheris-site-loader-indicator {
+    border: 4px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: rgba(157, 80, 187, 0.8);
+    border-radius: 50%;
+    animation: aetheris-spin 0.7s linear infinite;
+}
+
+.aetheris-site-loader--shape-bar .aetheris-site-loader-indicator {
+    width: min(200px, 60vw);
+    height: 4px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+    position: relative;
+}
+
+.aetheris-site-loader--shape-bar .aetheris-site-loader-indicator::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 40%;
+    background: linear-gradient(90deg, var(--accent), #9d50bb);
+    border-radius: 4px;
+    animation: aetheris-loader-bar 1.2s ease-in-out infinite;
+}
+
+.aetheris-site-loader-dots {
+    width: auto !important;
+    height: auto !important;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+}
+
+.aetheris-site-loader-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: aetheris-loader-dot 0.9s ease-in-out infinite;
+}
+
+.aetheris-site-loader-dots span:nth-child(2) {
+    animation-delay: 0.15s;
+    opacity: 0.85;
+}
+
+.aetheris-site-loader-dots span:nth-child(3) {
+    animation-delay: 0.3s;
+    opacity: 0.7;
+}
+
+@keyframes aetheris-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes aetheris-loader-bar {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(120%); }
+    100% { transform: translateX(-100%); }
+}
+
+@keyframes aetheris-loader-dot {
+    0%, 100% { opacity: 0.4; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
 }

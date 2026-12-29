@@ -217,8 +217,7 @@ class Aetheris_Demo_Import {
             array( 'key' => 'software', 'title' => 'Software', 'slug' => 'software', 'content' => $software, 'menu_order' => 2 ),
             array( 'key' => 'work', 'title' => 'Work', 'slug' => 'work', 'content' => $portfolio_page, 'menu_order' => 3 ),
             array( 'key' => 'about', 'title' => 'About', 'slug' => 'about', 'content' => $about, 'menu_order' => 4 ),
-            array( 'key' => 'insights', 'title' => 'Insights', 'slug' => 'insights', 'content' => $this->wrap_main( '<h1 class="has-text-align-center" style="font-size:3.5rem">Insights</h1><p class="has-text-align-center">Articles on software delivery, WordPress, and applied AI.</p>' ), 'menu_order' => 5 ),
-            array( 'key' => 'pricing', 'title' => 'Pricing', 'slug' => 'pricing', 'content' => $pricing, 'menu_order' => 6 ),
+            array( 'key' => 'pricing', 'title' => 'Pricing', 'slug' => 'pricing', 'content' => $pricing, 'menu_order' => 5 ),
             array( 'key' => 'contact', 'title' => 'Contact', 'slug' => 'contact', 'content' => $contact, 'menu_order' => 7 ),
             array(
                 'key'     => 'privacy',
@@ -341,7 +340,6 @@ class Aetheris_Demo_Import {
         $add_page( 'work' );
         $company_parent = $add_custom( 'Company' );
         $add_page( 'about', $company_parent );
-        $add_page( 'insights', $company_parent );
         $add_page( 'pricing' );
         $add_page( 'contact' );
 
@@ -430,6 +428,10 @@ class Aetheris_Demo_Import {
 
     private function refresh_site_branding() {
         update_option( 'blogdescription', 'Custom software & AI-powered websites' );
+        if ( function_exists( 'aetheris_branding_defaults' ) && ! get_option( 'aetheris_branding_settings', false ) ) {
+            update_option( 'aetheris_branding_settings', aetheris_branding_defaults() );
+            $this->log[] = 'Header branding defaults stored (Aetheris Control → section 4).';
+        }
         $this->log[] = 'Site tagline set for header wordmark (Settings → General).';
     }
 
@@ -631,7 +633,7 @@ class Aetheris_Demo_Import {
     }
 
     private function cleanup_legacy_dummy_content() {
-        $page_slugs = array( 'sample-page', 'portfolio', 'project', 'demo', 'aetheris-demo' );
+        $page_slugs = array( 'sample-page', 'portfolio', 'project', 'demo', 'aetheris-demo', 'insights' );
         foreach ( $page_slugs as $slug ) {
             $page = get_page_by_path( $slug );
             if ( $page ) {
@@ -699,11 +701,8 @@ class Aetheris_Demo_Import {
         }
 
         if ( ! empty( $ids ) ) {
-            $insights = get_page_by_path( 'insights' );
-            if ( $insights ) {
-                update_option( 'page_for_posts', $insights->ID );
-                $this->log[] = 'Posts page set to Insights';
-            }
+            update_option( 'page_for_posts', 0 );
+            $this->log[] = 'Blog posts imported (no public Insights page; posts page unset).';
         }
     }
 

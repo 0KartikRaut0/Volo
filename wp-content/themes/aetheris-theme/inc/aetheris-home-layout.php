@@ -48,10 +48,7 @@ function aetheris_home_sections_html() {
     $p3     = esc_url( aetheris_demo_image_url( 'portfolio_3' ) );
     $p4     = esc_url( aetheris_demo_image_url( 'portfolio_4' ) );
     $team   = esc_url( aetheris_demo_image_url( 'about_team' ) );
-    $blog   = esc_url( aetheris_demo_image_url( 'blog_1' ) );
     $video  = esc_url( aetheris_home_demo_video_url() );
-    $posts_page_id = (int) get_option( 'page_for_posts' );
-    $insights_url  = $posts_page_id ? esc_url( get_permalink( $posts_page_id ) ) : esc_url( home_url( '/insights/' ) );
 
     ob_start();
     ?>
@@ -260,22 +257,6 @@ function aetheris_home_sections_html() {
                 <summary>What about ongoing support?</summary>
                 <p>Retainers cover monitoring, feature work, and model tuning. <a href="<?php echo esc_url( home_url( '/pricing/' ) ); ?>">See pricing →</a></p>
             </details>
-        </div>
-    </section>
-
-    <section class="home-section home-insights-teaser" id="home-insights">
-        <h2 class="home-section-title">From the lab</h2>
-        <div class="home-mosaic">
-            <a class="card card-media card-gradient card-span-6" href="<?php echo $insights_url; ?>">
-                <img src="<?php echo $blog; ?>" alt="Insights article feature" loading="lazy">
-                <span class="media-overlay"><span class="media-kicker">Insights</span><strong>Shipping agentic WordPress</strong></span>
-            </a>
-            <div class="card card-minimal card-span-6 insights-blurb">
-                <h3>Practical notes</h3>
-                <p>Essays on delivery, performance, and applied AI — same tone as our client reviews.</p>
-                <p class="card-cta"><a href="<?php echo $insights_url; ?>">Read insights →</a></p>
-                <button type="button" class="home-chip" data-query="Show me insights and articles">Find articles via AI</button>
-            </div>
         </div>
     </section>
 

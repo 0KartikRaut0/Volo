@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Control Center
  * Description: The Master Dashboard for Aetheris AI. Manage feature flags, visibility, and LLM behavior.
- * Version: 1.0.0
+ * Version: 1.2.0
  * Author: AI Assistant
  */
 
@@ -48,7 +48,7 @@ class Aetheris_Control_Center {
         ?>
         <div class="wrap" style="background: #030014; color: #fff; padding: 20px; border-radius: 20px; min-height: 100vh;">
             <h1 style="color: #00d2ff; font-family: 'Plus Jakarta Sans', sans-serif;">Aetheris AI Control Center</h1>
-            <p style="opacity: 0.7;">Centralized Neural Interface Management v1.0</p>
+            <p style="opacity: 0.7;">Centralized Neural Interface Management v1.2</p>
             
             <form method="post" action="options.php">
                 <?php settings_fields('aetheris_cc_settings'); ?>
@@ -103,6 +103,10 @@ class Aetheris_Control_Center {
                         </td>
                     </tr>
                 </table>
+
+                <?php do_action( 'aetheris_control_center_branding' ); ?>
+
+                <?php do_action( 'aetheris_control_center_atmosphere' ); ?>
 
                 <?php submit_button('Update Neural Core'); ?>
             </form>

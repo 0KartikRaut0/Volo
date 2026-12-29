@@ -1,10 +1,12 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.6.9
+ * Version: 3.8.0
  */
 
 require_once get_template_directory() . '/inc/aetheris-home-layout.php';
+require_once get_template_directory() . '/inc/aetheris-branding.php';
+require_once get_template_directory() . '/inc/aetheris-atmosphere.php';
 require_once get_template_directory() . '/inc/aetheris-social-layout.php';
 require_once get_template_directory() . '/inc/aetheris-contact-layout.php';
 require_once get_template_directory() . '/inc/aetheris-services-layout.php';
@@ -76,7 +78,7 @@ add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.6.9');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.8.0');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
@@ -135,25 +137,6 @@ function aetheris_menu_fallback() {
     return $out;
 }
 add_shortcode( 'aetheris_menu', 'aetheris_menu_shortcode' );
-
-/**
- * Brand lockup — site title + tagline (matches header template).
- */
-function aetheris_brand_shortcode() {
-	$title   = get_bloginfo( 'name', 'display' );
-	$tagline = get_bloginfo( 'description', 'display' );
-	$home    = esc_url( home_url( '/' ) );
-
-	$html  = '<div class="aetheris-brand">';
-	$html .= '<p class="wp-block-site-title">';
-	$html .= '<a href="' . $home . '" rel="home">' . esc_html( $title ) . '</a></p>';
-	if ( $tagline ) {
-		$html .= '<p class="wp-block-site-tagline aetheris-brand-tagline">' . esc_html( $tagline ) . '</p>';
-	}
-	$html .= '</div>';
-	return $html;
-}
-add_shortcode( 'aetheris_brand', 'aetheris_brand_shortcode' );
 
 /**
  * Site footer — copyright + legal links.

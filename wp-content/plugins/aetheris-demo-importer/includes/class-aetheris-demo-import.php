@@ -24,7 +24,8 @@ class Aetheris_Demo_Import {
         $this->log[] = 'Starting full portfolio demo import…';
 
         $this->import_all_media();
-        $this->import_pages();
+        $page_map = $this->import_pages();
+        $this->create_primary_navigation( $page_map );
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
@@ -134,71 +135,172 @@ class Aetheris_Demo_Import {
     private function import_pages() {
         $home = '<!-- wp:pattern {"slug":"aetheris/full-layout"} /-->';
 
-        $about = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">About Aetheris</h1>
-<p class="has-text-align-center">We build agentic websites, neural software, and futuristic product experiences for AI-first brands.</p>
-' . $this->img_block('about_team', 'Aetheris team') . '
-<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Our Mission</h3><p>Make every interface sentient — navigation by intent, not menus.</p></div></div>
-<div class="wp-block-column"><div class="card glass"><h3>Our Stack</h3><p>WordPress FSE, Gemini LLM, GSAP, glassmorphism, REST agent APIs.</p></div></div></div>'
+        $services_hub = $this->wrap_main(
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">Services</h1>
+<p class="has-text-align-center">Strategy, design, engineering, and AI — one partner from prototype to scale.</p>
+' . $this->img_block( 'ai_dashboard', 'Aetheris services dashboard' ) . '
+<div class="wp-block-columns bento-grid">
+<div class="wp-block-column"><div class="card glass"><h3>Web development</h3><p>Marketing sites, headless WordPress, performance tuning, and secure hosting guidance.</p><p><a href="/services/web-development/">Web development →</a></p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>AI automation</h3><p>Chat agents, workflow bots, CRM integrations, and Gemini/OpenAI connected experiences.</p><p><a href="/services/ai-automation/">AI automation →</a></p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Cloud &amp; APIs</h3><p>REST/GraphQL APIs, observability, CI/CD, and cloud deployments on AWS/GCP.</p><p><a href="/services/cloud-apis/">Cloud &amp; APIs →</a></p></div></div>
+</div>'
+        );
+
+        $web_dev = $this->wrap_main(
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">Web development</h1>
+<p class="has-text-align-center">High-performance websites and product marketing experiences built on modern WordPress.</p>
+' . $this->img_block( 'portfolio_2', 'Web project showcase' ) . '
+<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>What you get</h3><p>Custom block themes, editor training, Core Web Vitals optimization, and analytics setup.</p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Typical timeline</h3><p class="stat-glow-small">4–8 wks</p><p>Discovery → design system → build → launch with documentation.</p></div></div></div>'
+        );
+
+        $ai_auto = $this->wrap_main(
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">AI automation</h1>
+<p class="has-text-align-center">Practical AI features customers actually use — not demos that never ship.</p>
+' . $this->img_block( 'ai_dashboard', 'AI automation console' ) . '
+<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Use cases</h3><p>Support copilots, lead qualification, knowledge search, and internal ops assistants.</p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Compliance</h3><p>Prompt logging, rate limits, PII redaction patterns, and human handoff flows.</p></div></div></div>'
+        );
+
+        $cloud = $this->wrap_main(
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">Cloud &amp; APIs</h1>
+<p class="has-text-align-center">Back-end systems that power your software and website experiences.</p>
+' . $this->img_block( 'neural_processor', 'Platform architecture' ) . '
+<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Integrations</h3><p>Stripe, HubSpot, Salesforce, Slack, and custom webhooks.</p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Reliability</h3><p>Monitoring, staged rollouts, and 99.9% uptime targets on managed stacks.</p></div></div></div>'
         );
 
         $software = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Software Solutions</h1>
-<p class="has-text-align-center">Multi-agent orchestration, inference pipelines, and enterprise neural APIs.</p>
-' . $this->img_block('neural_processor', 'Neural processor') . '
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">Custom software</h1>
+<p class="has-text-align-center">We build SaaS products, client portals, and internal tools with maintainable architectures.</p>
+' . $this->img_block( 'neural_processor', 'Software platform' ) . '
 ' . $this->video_block() . '
-<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Agent Framework</h3><p>Deploy coordinated AI workers for support, sales, and ops.</p></div></div>
-<div class="wp-block-column"><div class="card glass"><h3>Neural APIs</h3><p>Sub-50ms gateways with usage analytics and guardrails.</p></div></div></div>'
+<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Product engineering</h3><p>Roadmap delivery, modular codebases, automated tests, and clear documentation.</p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Technologies</h3><p>PHP/WordPress, Node, Python services, PostgreSQL, Redis, and containerized deploys.</p></div></div></div>'
         );
 
-        $services = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Website &amp; AI Services</h1>
-<p class="has-text-align-center">Agentic UI, design systems, performance, and WordPress engineering.</p>
-' . $this->img_block('ai_dashboard', 'AI command dashboard') . '
-<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>Agentic UX</h3><p>Command bars, thought logs, voice intent, dynamic layouts.</p></div></div>
-<div class="wp-block-column"><div class="card glass"><h3>Launch Packages</h3><p>From MVP to full portfolio + blog + demo importer in days.</p></div></div></div>'
+        $about = $this->wrap_main(
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">About us</h1>
+<p class="has-text-align-center">Aetheris is a software &amp; web studio focused on AI-ready products for growing companies.</p>
+' . $this->img_block( 'about_team', 'Aetheris team' ) . '
+<div class="wp-block-columns bento-grid"><div class="wp-block-column"><div class="card glass"><h3>How we work</h3><p>Fixed-scope sprints or retained teams. Weekly demos, transparent budgets, no black boxes.</p></div></div>
+<div class="wp-block-column"><div class="card glass"><h3>Who we help</h3><p>SaaS founders, agencies, and IT leaders modernizing legacy stacks with AI layers.</p></div></div></div>'
         );
 
         $portfolio_page = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Portfolio</h1>
-<p class="has-text-align-center">Featured client work — or browse the full <a href="' . esc_url(home_url('/portfolio/')) . '">project archive</a>.</p>
+            '<h1 class="has-text-align-center" style="font-size:3.5rem">Client work</h1>
+<p class="has-text-align-center">Representative projects across finance, retail, health, and B2B SaaS.</p>
 ' . $this->portfolio_grid_preview() . '
-'
+<p class="has-text-align-center"><a href="' . esc_url( home_url( '/portfolio/' ) ) . '">View full project archive →</a></p>'
         );
 
         $pricing = $this->wrap_main(
             '<h1 class="has-text-align-center" style="font-size:3.5rem">Pricing</h1>
+<p class="has-text-align-center">Transparent starting points — final quotes after a short discovery call.</p>
 <div class="wp-block-columns bento-grid">
-<div class="wp-block-column"><div class="card glass pricing-tier"><h3>Starter</h3><p class="stat-glow-small">$2.5k</p><p>Agentic landing + theme + core plugin.</p></div></div>
-<div class="wp-block-column"><div class="card glass pricing-tier"><h3>Studio</h3><p class="stat-glow-small">$7.5k</p><p>Full portfolio, blog, demo package, Hyper-Brain.</p></div></div>
-<div class="wp-block-column"><div class="card glass pricing-tier"><h3>Enterprise</h3><p class="stat-glow-small">Custom</p><p>Multi-site, SSO, private models, SLA.</p></div></div>
+<div class="wp-block-column"><div class="card glass pricing-tier"><h3>Website launch</h3><p class="stat-glow-small">from $4k</p><p>Up to 6 pages, custom theme, SEO basics, analytics, 30-day support.</p></div></div>
+<div class="wp-block-column"><div class="card glass pricing-tier"><h3>Software MVP</h3><p class="stat-glow-small">from $12k</p><p>Auth, core features, admin panel, API, staging + production deploy.</p></div></div>
+<div class="wp-block-column"><div class="card glass pricing-tier"><h3>AI retainer</h3><p class="stat-glow-small">from $3k/mo</p><p>Model integration, prompt tuning, monitoring, and feature iterations.</p></div></div>
 </div>'
         );
 
         $contact = $this->wrap_main(
             '<h1 class="has-text-align-center" style="font-size:3.5rem">Contact</h1>
-<div class="card glass"><h3>Start a project</h3><p><strong>Email:</strong> hello@aetheris.ai<br><strong>Neural line:</strong> Use the command bar on the homepage — try &quot;contact&quot;.</p>
-<p>Replace with your form plugin (Fluent, WPForms) or CRM embed.</p></div>'
+<div class="card glass"><h3>Book a discovery call</h3>
+<p><strong>Email:</strong> hello@aetheris.ai<br><strong>Hours:</strong> Mon–Fri, 9:00–18:00 (your timezone on request)</p>
+<p>Tell us about your product, timeline, and budget range. We reply within one business day.</p>
+<p><em>Tip: On the home page command bar, type &quot;pricing&quot; or &quot;services&quot; for instant navigation.</em></p></div>'
         );
 
         $pages = array(
-            array('title' => 'Home', 'slug' => 'home', 'content' => $home, 'is_home' => true),
-            array('title' => 'About', 'slug' => 'about', 'content' => $about),
-            array('title' => 'Portfolio', 'slug' => 'work', 'content' => $portfolio_page),
-            array('title' => 'Software', 'slug' => 'software', 'content' => $software),
-            array('title' => 'Services', 'slug' => 'services', 'content' => $services),
-            array('title' => 'Pricing', 'slug' => 'pricing', 'content' => $pricing),
-            array('title' => 'Contact', 'slug' => 'contact', 'content' => $contact),
+            array( 'key' => 'home', 'title' => 'Home', 'slug' => 'home', 'content' => $home, 'is_home' => true, 'menu_order' => 0 ),
+            array( 'key' => 'services', 'title' => 'Services', 'slug' => 'services', 'content' => $services_hub, 'menu_order' => 1 ),
+            array( 'key' => 'web-dev', 'title' => 'Web development', 'slug' => 'services/web-development', 'content' => $web_dev, 'parent' => 'services' ),
+            array( 'key' => 'ai-auto', 'title' => 'AI automation', 'slug' => 'services/ai-automation', 'content' => $ai_auto, 'parent' => 'services' ),
+            array( 'key' => 'cloud', 'title' => 'Cloud & APIs', 'slug' => 'services/cloud-apis', 'content' => $cloud, 'parent' => 'services' ),
+            array( 'key' => 'software', 'title' => 'Software', 'slug' => 'software', 'content' => $software, 'menu_order' => 2 ),
+            array( 'key' => 'work', 'title' => 'Work', 'slug' => 'work', 'content' => $portfolio_page, 'menu_order' => 3 ),
+            array( 'key' => 'about', 'title' => 'About', 'slug' => 'about', 'content' => $about, 'menu_order' => 4 ),
+            array( 'key' => 'insights', 'title' => 'Insights', 'slug' => 'insights', 'content' => $this->wrap_main( '<h1 class="has-text-align-center" style="font-size:3.5rem">Insights</h1><p class="has-text-align-center">Articles on software delivery, WordPress, and applied AI.</p>' ), 'menu_order' => 5 ),
+            array( 'key' => 'pricing', 'title' => 'Pricing', 'slug' => 'pricing', 'content' => $pricing, 'menu_order' => 6 ),
+            array( 'key' => 'contact', 'title' => 'Contact', 'slug' => 'contact', 'content' => $contact, 'menu_order' => 7 ),
         );
 
-        foreach ($pages as $page) {
-            $id = $this->upsert_page($page['title'], $page['slug'], $page['content']);
-            if (!empty($page['is_home'])) {
-                update_option('show_on_front', 'page');
-                update_option('page_on_front', $id);
+        $map = array();
+        foreach ( $pages as $page ) {
+            $parent_id = 0;
+            if ( ! empty( $page['parent'] ) && isset( $map[ $page['parent'] ] ) ) {
+                $parent_id = $map[ $page['parent'] ];
+            }
+            $id = $this->upsert_page( $page['title'], $page['slug'], $page['content'], $parent_id );
+            $map[ $page['key'] ] = $id;
+            if ( ! empty( $page['is_home'] ) ) {
+                update_option( 'show_on_front', 'page' );
+                update_option( 'page_on_front', $id );
             }
             $this->log[] = 'Page: ' . $page['title'];
         }
+        return $map;
+    }
+
+    private function create_primary_navigation( $map ) {
+        if ( empty( $map ) ) {
+            return;
+        }
+
+        $link = function ( $key, $label = '' ) use ( $map ) {
+            if ( empty( $map[ $key ] ) ) {
+                return '';
+            }
+            $label = $label ?: get_the_title( $map[ $key ] );
+            $url   = get_permalink( $map[ $key ] );
+            $attrs = wp_json_encode( array(
+                'label' => $label,
+                'type'  => 'page',
+                'id'    => (int) $map[ $key ],
+                'url'   => $url,
+                'kind'  => 'post-type',
+            ) );
+            return '<!-- wp:navigation-link ' . $attrs . ' /-->';
+        };
+
+        $sub = function ( $label, $keys ) use ( $link ) {
+            $inner = '';
+            foreach ( $keys as $k ) {
+                $inner .= $link( $k );
+            }
+            $attrs = wp_json_encode( array( 'label' => $label ) );
+            return '<!-- wp:navigation-submenu ' . $attrs . ' -->' . $inner . '<!-- /wp:navigation-submenu -->';
+        };
+
+        $content = '<!-- wp:navigation -->'
+            . $link( 'home', 'Home' )
+            . $sub( 'Services', array( 'services', 'web-dev', 'ai-auto', 'cloud' ) )
+            . $link( 'software' )
+            . $link( 'work' )
+            . $sub( 'Company', array( 'about', 'insights' ) )
+            . $link( 'pricing' )
+            . $link( 'contact' )
+            . '<!-- /wp:navigation -->';
+
+        $existing = get_page_by_title( 'Aetheris Primary Nav', OBJECT, 'wp_navigation' );
+
+        if ( $existing ) {
+            $nav_id = wp_update_post( array(
+                'ID'           => $existing->ID,
+                'post_content' => $content,
+            ) );
+        } else {
+            $nav_id = wp_insert_post( array(
+                'post_title'   => 'Aetheris Primary Nav',
+                'post_content' => $content,
+                'post_status'  => 'publish',
+                'post_type'    => 'wp_navigation',
+            ) );
+        }
+
+        update_option( 'aetheris_primary_nav_ref', (int) $nav_id );
+        $this->log[] = 'Primary navigation with submenus created.';
     }
 
     private function portfolio_grid_preview() {
@@ -208,7 +310,7 @@ class Aetheris_Demo_Import {
         foreach ($keys as $i => $key) {
             $url = isset($this->media[$key]) ? $this->media[$key] : '';
             if (!$url) continue;
-            $html .= '<div class="wp-block-column"><div class="card glass"><img src="' . esc_url($url) . '" alt=""/><h3>' . esc_html($titles[$i]) . '</h3><p>Dummy case study — swap image &amp; copy.</p></div></div>';
+            $html .= '<div class="wp-block-column"><div class="card glass"><img src="' . esc_url($url) . '" alt=""/><h3>' . esc_html($titles[$i]) . '</h3><p>End-to-end software &amp; web delivery — replace with your client story.</p></div></div>';
         }
         $html .= '</div>';
         return $html;
@@ -220,20 +322,22 @@ class Aetheris_Demo_Import {
 <!-- /wp:group -->';
     }
 
-    private function upsert_page($title, $slug, $content) {
-        $existing = get_page_by_path($slug);
-        $data = array(
+    private function upsert_page( $title, $slug, $content, $parent_id = 0 ) {
+        $existing = get_page_by_path( $slug );
+        $leaf     = basename( $slug );
+        $data     = array(
             'post_title'   => $title,
-            'post_name'    => $slug,
+            'post_name'    => $leaf,
             'post_content' => $content,
             'post_status'  => 'publish',
             'post_type'    => 'page',
+            'post_parent'  => (int) $parent_id,
         );
-        if ($existing) {
+        if ( $existing ) {
             $data['ID'] = $existing->ID;
-            return wp_update_post($data);
+            return wp_update_post( $data );
         }
-        return wp_insert_post($data);
+        return wp_insert_post( $data );
     }
 
     private function import_portfolio_projects() {
@@ -314,13 +418,12 @@ class Aetheris_Demo_Import {
             $this->log[] = 'Blog post: ' . $p['title'];
         }
 
-        if (!empty($ids)) {
-            $blog_page = $this->upsert_page('Insights', 'insights', $this->wrap_main(
-                '<h1 class="has-text-align-center" style="font-size:3.5rem">Insights</h1>
-<p class="has-text-align-center">Latest articles — assign this page under Settings → Reading if you want a posts page.</p>'
-            ));
-            update_option('page_for_posts', $blog_page);
-            $this->log[] = 'Posts page set to Insights';
+        if ( ! empty( $ids ) ) {
+            $insights = get_page_by_path( 'insights' );
+            if ( $insights ) {
+                update_option( 'page_for_posts', $insights->ID );
+                $this->log[] = 'Posts page set to Insights';
+            }
         }
     }
 

@@ -92,29 +92,29 @@ class Aetheris_AI_Core {
             $res['color'] = '#00d2ff';
             array_push($res['reasoning'], 'Intent detected: COMMUNICATIONS', 'Routing to /contact/');
         }
-        // 4. Status/Network Intent (Local Scroll)
-        elseif (strpos($q, 'status') !== false || strpos($q, 'network') !== false || strpos($q, 'okay') !== false) {
-            $res['answer'] = "Network scan: 100% Optimal. Latency stable at 1.2ms.";
+        // 4. Delivery / track record (home scroll)
+        elseif (strpos($q, 'delivery') !== false || strpos($q, 'projects') !== false || strpos($q, 'clients') !== false) {
+            $res['answer'] = "Highlighting our delivery track record on the home page.";
             $res['action'] = 'scroll_to';
-            $res['target'] = '.card.tall';
+            $res['target'] = '.card-delivery';
             $res['color'] = '#32cd32';
-            array_push($res['reasoning'], 'Intent detected: SYSTEM_HEALTH', 'Live pinging nodes...', 'Status check verified.');
-        } 
-        // 5. Research Intent (Local Scroll)
-        elseif (strpos($q, 'research') !== false || strpos($q, 'lab') !== false) {
-            $res['answer'] = "Retrieving latest Neural Architectures for 2027...";
-            $res['action'] = 'scroll_to';
-            $res['target'] = '.card:last-child';
-            $res['color'] = '#9d50bb';
-            array_push($res['reasoning'], 'Intent detected: KNOWLEDGE_GATHERING', 'Target: RESEARCH_LAB');
+            array_push($res['reasoning'], 'Intent: DELIVERY_STATS', 'Surfacing case metrics');
         }
-        // 6. Panic/Emergency Intent
-        elseif (strpos($q, 'panic') !== false || strpos($q, 'emergency') !== false || strpos($q, 'wrong') !== false) {
-            $res['answer'] = "CRITICAL STATE DETECTED. Shifting to emergency containment UI.";
+        // 5. Portfolio highlight on home
+        elseif (strpos($q, 'case') !== false || strpos($q, 'example') !== false) {
+            $res['answer'] = "Showing selected client work.";
             $res['action'] = 'scroll_to';
-            $res['target'] = '.card.wide';
+            $res['target'] = '.card-portfolio';
+            $res['color'] = '#9d50bb';
+            array_push($res['reasoning'], 'Intent: CASE_STUDIES', 'Home portfolio card');
+        }
+        // 6. Panic/Emergency Intent (support)
+        elseif (strpos($q, 'panic') !== false || strpos($q, 'emergency') !== false || strpos($q, 'wrong') !== false) {
+            $res['answer'] = "Routing you to contact — our team can help immediately.";
+            $res['action'] = 'navigate';
+            $res['url'] = home_url('/contact/');
             $res['color'] = '#ff4b2b';
-            array_push($res['reasoning'], 'Intent detected: SYSTEM_ALERT', 'Containment protocol active...');
+            array_push($res['reasoning'], 'Intent: URGENT_SUPPORT', 'Contact escalation');
         }
         // 7. Default
         else {

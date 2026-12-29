@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.1.0
+Version: 3.2.0
 Author: AI Assistant
 */
 
@@ -28,35 +28,64 @@ body {
     position: relative;
 }
 
-/* Header */
+/* Header — single row, aligned; submenu drops below */
 .aetheris-header {
     position: fixed;
     top: 20px;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
+    width: 92%;
     max-width: 1200px;
     z-index: 1000;
-    padding: 15px 40px !important;
+    padding: 12px 32px !important;
     border-radius: 100px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 16px;
+}
+
+.aetheris-header .wp-block-site-title {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.aetheris-header .aetheris-primary-nav {
+    flex: 1 1 auto;
+    justify-content: flex-end !important;
+    min-width: 0;
+}
+
+.aetheris-header .wp-block-navigation__container {
+    flex-wrap: nowrap !important;
+    gap: 1.1rem !important;
 }
 
 .aetheris-header a {
     color: white;
     text-decoration: none;
     text-transform: uppercase;
-    font-size: 0.8rem;
-    letter-spacing: 1px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
 }
 
-.aetheris-header .wp-block-page-list,
-.aetheris-header .wp-block-pages-list__item {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.aetheris-header .wp-block-navigation-submenu__toggle {
+    color: var(--accent);
+}
+
+.home-lead {
+    max-width: 640px;
+    opacity: 0.85;
+    margin: -40px auto 50px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.card a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
 }
 
 .demo-hero-img img,

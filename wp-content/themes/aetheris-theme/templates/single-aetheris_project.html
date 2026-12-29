@@ -1,10 +1,22 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","className":"aetheris-main"} -->
-<main class="wp-block-group aetheris-main">
+<!-- wp:group {"tagName":"main","className":"aetheris-main project-single-page","layout":{"type":"constrained"}} -->
+<main class="wp-block-group aetheris-main project-single-page">
+    <!-- wp:html -->
     <div class="aetheris-nebula"></div>
-    <!-- wp:post-featured-image {"align":"wide","className":"demo-hero-img"} /-->
-    <!-- wp:post-title {"level":1,"textAlign":"center"} /-->
-    <!-- wp:post-content /-->
+    <!-- /wp:html -->
+
+    <!-- wp:group {"className":"project-single-hero","layout":{"type":"constrained"}} -->
+    <div class="wp-block-group project-single-hero">
+        <!-- wp:post-title {"level":1,"textAlign":"center","className":"project-single-title"} /-->
+        <!-- wp:post-excerpt {"textAlign":"center","className":"project-single-excerpt"} /-->
+    </div>
+    <!-- /wp:group -->
+
+    <!-- wp:post-featured-image {"align":"wide","className":"demo-hero-img project-single-hero-img"} /-->
+
+    <!-- wp:post-content {"layout":{"type":"constrained"},"className":"project-single-content"} /-->
 </main>
 <!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

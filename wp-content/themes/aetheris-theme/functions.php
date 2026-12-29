@@ -1,11 +1,18 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.5.2
+ * Version: 3.6.6
  */
 
 require_once get_template_directory() . '/inc/aetheris-home-layout.php';
+require_once get_template_directory() . '/inc/aetheris-social-layout.php';
 require_once get_template_directory() . '/inc/aetheris-contact-layout.php';
+require_once get_template_directory() . '/inc/aetheris-services-layout.php';
+require_once get_template_directory() . '/inc/aetheris-software-layout.php';
+require_once get_template_directory() . '/inc/aetheris-about-layout.php';
+require_once get_template_directory() . '/inc/aetheris-pricing-layout.php';
+require_once get_template_directory() . '/inc/aetheris-legal-layout.php';
+require_once get_template_directory() . '/inc/aetheris-portfolio-layout.php';
 require_once get_template_directory() . '/inc/aetheris-work-layout.php';
 
 function aetheris_setup() {
@@ -31,12 +38,45 @@ function aetheris_setup() {
             'content'     => aetheris_get_home_page_block_content(),
         )
     );
+
+    if ( function_exists( 'aetheris_software_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/software-page',
+            array(
+                'title'      => __( 'Custom Software Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_software_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
+
+    if ( function_exists( 'aetheris_about_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/about-page',
+            array(
+                'title'      => __( 'About Us Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_about_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
+
+    if ( function_exists( 'aetheris_pricing_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/pricing-page',
+            array(
+                'title'      => __( 'Pricing Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_pricing_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
 }
 add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.5.2');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.6.6');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
@@ -95,3 +135,26 @@ function aetheris_menu_fallback() {
     return $out;
 }
 add_shortcode( 'aetheris_menu', 'aetheris_menu_shortcode' );
+
+/**
+ * Site footer — copyright + legal links.
+ */
+function aetheris_footer_shortcode() {
+    $year    = gmdate( 'Y' );
+    $name    = get_bloginfo( 'name' );
+    $privacy = home_url( '/privacy-policy/' );
+    $copy    = home_url( '/copyright/' );
+    $contact = home_url( '/contact/' );
+
+    return '<div class="aetheris-footer-inner glass">'
+        . '<p class="aetheris-copyright">© ' . esc_html( $year ) . ' '
+        . esc_html( $name ) . '. All rights reserved.</p>'
+        . '<nav class="aetheris-footer-nav" aria-label="Legal">'
+        . '<a href="' . esc_url( $privacy ) . '">Privacy policy</a>'
+        . '<span class="footer-sep" aria-hidden="true">·</span>'
+        . '<a href="' . esc_url( $copy ) . '">Copyright</a>'
+        . '<span class="footer-sep" aria-hidden="true">·</span>'
+        . '<a href="' . esc_url( $contact ) . '">Contact</a>'
+        . '</nav></div>';
+}
+add_shortcode( 'aetheris_footer', 'aetheris_footer_shortcode' );

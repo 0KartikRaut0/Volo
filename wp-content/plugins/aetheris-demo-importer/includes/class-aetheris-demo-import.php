@@ -24,12 +24,18 @@ class Aetheris_Demo_Import {
 
         $this->log[] = 'Starting full portfolio demo import…';
 
+        $this->cleanup_legacy_dummy_content();
         $this->import_all_media();
         $page_map = $this->import_pages();
         $this->create_classic_menu( $page_map );
         $this->refresh_home_page( $page_map );
         $this->refresh_contact_page( $page_map );
         $this->refresh_work_page( $page_map );
+        $this->refresh_services_pages( $page_map );
+        $this->refresh_software_page( $page_map );
+        $this->refresh_about_page( $page_map );
+        $this->refresh_pricing_page( $page_map );
+        $this->refresh_legal_pages( $page_map );
         $this->import_portfolio_projects();
         $this->import_blog_posts();
         $this->ensure_reading_settings();
@@ -148,66 +154,39 @@ class Aetheris_Demo_Import {
             : '<!-- wp:pattern {"slug":"aetheris/full-layout"} /-->';
 
         $services_hub = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Services</h1>
-<p class="has-text-align-center page-lead">Strategy, design, engineering, and AI — one partner from prototype to scale.</p>
-' . $this->img_block( 'ai_dashboard', 'Aetheris services dashboard' ) . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-accent card-span-4"><h3>Web development</h3><p>Marketing sites, headless WordPress, performance tuning, and secure hosting guidance.</p><p class="card-cta"><a href="/services/web-development/">Web development →</a></p></div>
-<div class="card card-gradient card-span-4"><h3>AI automation</h3><p>Chat agents, workflow bots, CRM integrations, and Gemini/OpenAI connected experiences.</p><p class="card-cta"><a href="/services/ai-automation/">AI automation →</a></p></div>
-<div class="card card-outline card-span-4"><h3>Cloud &amp; APIs</h3><p>REST/GraphQL APIs, observability, CI/CD, and cloud deployments on AWS/GCP.</p><p class="card-cta"><a href="/services/cloud-apis/">Cloud &amp; APIs →</a></p></div>
-<div class="card card-strip card-span-12"><span>Discovery · Design · Build · Launch</span><strong>One team across the stack</strong></div>
-</div>'
+            function_exists( 'aetheris_services_hub_sections_html' )
+                ? aetheris_services_hub_sections_html()
+                : '<h1>Services</h1>'
         );
 
         $web_dev = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Web development</h1>
-<p class="has-text-align-center">High-performance websites and product marketing experiences built on modern WordPress.</p>
-' . $this->img_block( 'portfolio_2', 'Web project showcase' ) . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-minimal card-span-7"><h3>What you get</h3><p>Custom block themes, editor training, Core Web Vitals optimization, and analytics setup.</p></div>
-<div class="card card-stat card-span-5"><p class="stat-label">Typical timeline</p><p class="stat-glow-small">4–8 wks</p><p>Discovery → design system → build → launch with documentation.</p></div>
-</div>'
+            function_exists( 'aetheris_service_detail_sections_html' )
+                ? aetheris_service_detail_sections_html( 'web-development' )
+                : '<h1>Web development</h1>'
         );
 
         $ai_auto = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">AI automation</h1>
-<p class="has-text-align-center">Practical AI features customers actually use — not demos that never ship.</p>
-' . $this->img_block( 'ai_dashboard', 'AI automation console' ) . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-gradient card-span-6"><h3>Use cases</h3><p>Support copilots, lead qualification, knowledge search, and internal ops assistants.</p></div>
-<div class="card card-outline card-span-6"><h3>Compliance</h3><p>Prompt logging, rate limits, PII redaction patterns, and human handoff flows.</p></div>
-</div>'
+            function_exists( 'aetheris_service_detail_sections_html' )
+                ? aetheris_service_detail_sections_html( 'ai-automation' )
+                : '<h1>AI automation</h1>'
         );
 
         $cloud = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Cloud &amp; APIs</h1>
-<p class="has-text-align-center">Back-end systems that power your software and website experiences.</p>
-' . $this->img_block( 'neural_processor', 'Platform architecture' ) . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-accent card-span-5"><h3>Integrations</h3><p>Stripe, HubSpot, Salesforce, Slack, and custom webhooks.</p></div>
-<div class="card card-stat card-span-7"><p class="stat-label">Reliability</p><p class="stat-glow-small">99.9%</p><p>Monitoring, staged rollouts, and uptime targets on managed stacks.</p></div>
-</div>'
+            function_exists( 'aetheris_service_detail_sections_html' )
+                ? aetheris_service_detail_sections_html( 'cloud-apis' )
+                : '<h1>Cloud &amp; APIs</h1>'
         );
 
         $software = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Custom software</h1>
-<p class="has-text-align-center">We build SaaS products, client portals, and internal tools with maintainable architectures.</p>
-' . $this->img_block( 'neural_processor', 'Software platform' ) . '
-' . $this->video_block() . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-outline card-span-6"><h3>Product engineering</h3><p>Roadmap delivery, modular codebases, automated tests, and clear documentation.</p></div>
-<div class="card card-gradient card-span-6"><h3>Technologies</h3><p>PHP/WordPress, Node, Python services, PostgreSQL, Redis, and containerized deploys.</p></div>
-</div>'
+            function_exists( 'aetheris_software_sections_html' )
+                ? aetheris_software_sections_html()
+                : '<h1>Custom software</h1>'
         );
 
         $about = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">About us</h1>
-<p class="has-text-align-center">Aetheris is a software &amp; web studio focused on AI-ready products for growing companies.</p>
-' . $this->img_block( 'about_team', 'Aetheris team' ) . '
-<div class="home-mosaic page-mosaic">
-<div class="card card-accent card-span-6"><h3>How we work</h3><p>Fixed-scope sprints or retained teams. Weekly demos, transparent budgets, no black boxes.</p></div>
-<div class="card card-minimal card-span-6"><h3>Who we help</h3><p>SaaS founders, agencies, and IT leaders modernizing legacy stacks with AI layers.</p></div>
-</div>'
+            function_exists( 'aetheris_about_sections_html' )
+                ? aetheris_about_sections_html()
+                : '<h1>About us</h1>'
         );
 
         $portfolio_page = $this->wrap_main(
@@ -217,13 +196,9 @@ class Aetheris_Demo_Import {
         );
 
         $pricing = $this->wrap_main(
-            '<h1 class="has-text-align-center" style="font-size:3.5rem">Pricing</h1>
-<p class="has-text-align-center">Transparent starting points — final quotes after a short discovery call.</p>
-<div class="home-mosaic page-mosaic pricing-mosaic">
-<div class="card card-outline pricing-tier card-span-4"><h3>Website launch</h3><p class="stat-glow-small">from $4k</p><p>Up to 6 pages, custom theme, SEO basics, analytics, 30-day support.</p></div>
-<div class="card card-gradient pricing-tier card-span-4"><h3>Software MVP</h3><p class="stat-glow-small">from $12k</p><p>Auth, core features, admin panel, API, staging + production deploy.</p></div>
-<div class="card card-stat pricing-tier card-span-4"><p class="stat-label">AI retainer</p><p class="stat-glow-small">$3k/mo</p><p>Model integration, prompt tuning, monitoring, and feature iterations.</p></div>
-</div>'
+            function_exists( 'aetheris_pricing_sections_html' )
+                ? aetheris_pricing_sections_html()
+                : '<h1>Pricing</h1>'
         );
 
         $contact = $this->wrap_main(
@@ -244,6 +219,28 @@ class Aetheris_Demo_Import {
             array( 'key' => 'insights', 'title' => 'Insights', 'slug' => 'insights', 'content' => $this->wrap_main( '<h1 class="has-text-align-center" style="font-size:3.5rem">Insights</h1><p class="has-text-align-center">Articles on software delivery, WordPress, and applied AI.</p>' ), 'menu_order' => 5 ),
             array( 'key' => 'pricing', 'title' => 'Pricing', 'slug' => 'pricing', 'content' => $pricing, 'menu_order' => 6 ),
             array( 'key' => 'contact', 'title' => 'Contact', 'slug' => 'contact', 'content' => $contact, 'menu_order' => 7 ),
+            array(
+                'key'     => 'privacy',
+                'title'   => 'Privacy policy',
+                'slug'    => 'privacy-policy',
+                'content' => $this->wrap_main(
+                    function_exists( 'aetheris_privacy_policy_sections_html' )
+                        ? aetheris_privacy_policy_sections_html()
+                        : '<h1>Privacy policy</h1>'
+                ),
+                'menu_order' => 90,
+            ),
+            array(
+                'key'     => 'copyright',
+                'title'   => 'Copyright',
+                'slug'    => 'copyright',
+                'content' => $this->wrap_main(
+                    function_exists( 'aetheris_copyright_sections_html' )
+                        ? aetheris_copyright_sections_html()
+                        : '<h1>Copyright</h1>'
+                ),
+                'menu_order' => 91,
+            ),
         );
 
         $map = array();
@@ -395,6 +392,117 @@ class Aetheris_Demo_Import {
         $this->log[] = 'Contact page upgraded with form and rich layout.';
     }
 
+    private function refresh_services_pages( $map ) {
+        if ( ! function_exists( 'aetheris_services_hub_sections_html' ) ) {
+            return;
+        }
+        $keys = array(
+            'services' => 'aetheris_services_hub_sections_html',
+            'web-dev'  => static function () {
+                return aetheris_service_detail_sections_html( 'web-development' );
+            },
+            'ai-auto'  => static function () {
+                return aetheris_service_detail_sections_html( 'ai-automation' );
+            },
+            'cloud'    => static function () {
+                return aetheris_service_detail_sections_html( 'cloud-apis' );
+            },
+        );
+        foreach ( $keys as $map_key => $callback ) {
+            if ( empty( $map[ $map_key ] ) ) {
+                continue;
+            }
+            $html = is_string( $callback ) ? call_user_func( $callback ) : $callback();
+            $updated = wp_update_post(
+                array(
+                    'ID'           => (int) $map[ $map_key ],
+                    'post_content' => $this->wrap_main( $html ),
+                ),
+                true
+            );
+            if ( is_wp_error( $updated ) ) {
+                $this->log[] = 'Services refresh failed (' . $map_key . '): ' . $updated->get_error_message();
+            }
+        }
+        $this->log[] = 'Services hub and detail pages updated.';
+    }
+
+    private function refresh_legal_pages( $map ) {
+        if ( ! empty( $map['privacy'] ) && function_exists( 'aetheris_privacy_policy_sections_html' ) ) {
+            wp_update_post(
+                array(
+                    'ID'           => (int) $map['privacy'],
+                    'post_content' => $this->wrap_main( aetheris_privacy_policy_sections_html() ),
+                )
+            );
+            update_option( 'wp_page_for_privacy_policy', (int) $map['privacy'] );
+            $this->log[] = 'Privacy policy page published and linked in WordPress settings.';
+        }
+        if ( ! empty( $map['copyright'] ) && function_exists( 'aetheris_copyright_sections_html' ) ) {
+            wp_update_post(
+                array(
+                    'ID'           => (int) $map['copyright'],
+                    'post_content' => $this->wrap_main( aetheris_copyright_sections_html() ),
+                )
+            );
+            $this->log[] = 'Copyright page published.';
+        }
+    }
+
+    private function refresh_pricing_page( $map ) {
+        if ( empty( $map['pricing'] ) || ! function_exists( 'aetheris_pricing_sections_html' ) ) {
+            return;
+        }
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['pricing'],
+                'post_content' => $this->wrap_main( aetheris_pricing_sections_html() ),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'Pricing page refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'Pricing page updated with tiers and comparison table.';
+    }
+
+    private function refresh_about_page( $map ) {
+        if ( empty( $map['about'] ) || ! function_exists( 'aetheris_about_sections_html' ) ) {
+            return;
+        }
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['about'],
+                'post_content' => $this->wrap_main( aetheris_about_sections_html() ),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'About page refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'About page updated with studio story and team section.';
+    }
+
+    private function refresh_software_page( $map ) {
+        if ( empty( $map['software'] ) || ! function_exists( 'aetheris_software_sections_html' ) ) {
+            return;
+        }
+        $updated = wp_update_post(
+            array(
+                'ID'           => (int) $map['software'],
+                'post_content' => $this->wrap_main( aetheris_software_sections_html() ),
+            ),
+            true
+        );
+        if ( is_wp_error( $updated ) ) {
+            $this->log[] = 'Software page refresh failed: ' . $updated->get_error_message();
+            return;
+        }
+        $this->log[] = 'Software page updated with detailed product content.';
+    }
+
     private function refresh_work_page( $map ) {
         if ( empty( $map['work'] ) || ! function_exists( 'aetheris_work_sections_html' ) ) {
             return;
@@ -453,41 +561,95 @@ class Aetheris_Demo_Import {
     }
 
     private function import_portfolio_projects() {
-        $projects = array(
-            array('title' => 'Nexus Banking AI', 'slug' => 'nexus-banking', 'img' => 'portfolio_1', 'excerpt' => 'Conversational banking agent with live fraud signals.'),
-            array('title' => 'Retail Agent Hub', 'slug' => 'retail-agent', 'img' => 'portfolio_2', 'excerpt' => 'Omnichannel sales copilot for enterprise retail.'),
-            array('title' => 'Health Analytics Cloud', 'slug' => 'health-analytics', 'img' => 'portfolio_3', 'excerpt' => 'Predictive triage dashboards with HIPAA-ready APIs.'),
-            array('title' => 'SaaS Onboarding Neural UI', 'slug' => 'saas-onboarding', 'img' => 'portfolio_4', 'excerpt' => 'Adaptive onboarding that rewrites UI per user segment.'),
-            array('title' => 'Synapse Processor Platform', 'slug' => 'synapse-processor', 'img' => 'neural_processor', 'excerpt' => 'Hardware-adjacent AI control plane.'),
-            array('title' => 'Aurora Command Center', 'slug' => 'aurora-command', 'img' => 'ai_dashboard', 'excerpt' => 'Glass dashboard for multi-model observability.'),
-        );
+        if ( ! function_exists( 'aetheris_portfolio_project_catalog' ) ) {
+            $this->log[] = 'Portfolio layout missing — activate Aetheris theme.';
+            return;
+        }
 
-        foreach ($projects as $p) {
-            $content = '<!-- wp:paragraph --><p>' . esc_html($p['excerpt']) . '</p><!-- /wp:paragraph -->
-' . $this->img_block($p['img'], $p['title']) . '
-<!-- wp:paragraph --><p><strong>Client:</strong> Demo Corp<br><strong>Services:</strong> Software, Website, AI Integration<br><strong>Results:</strong> +40% engagement, -30% support load (sample metrics).</p><!-- /wp:paragraph -->';
+        $catalog = aetheris_portfolio_project_catalog();
+        $known   = array_keys( $catalog );
 
-            $existing = get_posts(array('name' => $p['slug'], 'post_type' => 'aetheris_project', 'posts_per_page' => 1));
+        foreach ( $catalog as $slug => $p ) {
+            $content = function_exists( 'aetheris_build_portfolio_project_content' )
+                ? aetheris_build_portfolio_project_content( $slug )
+                : '';
+
+            $existing = get_posts(
+                array(
+                    'name'           => $slug,
+                    'post_type'      => 'aetheris_project',
+                    'posts_per_page' => 1,
+                    'post_status'    => 'any',
+                )
+            );
             $post_data = array(
                 'post_title'   => $p['title'],
-                'post_name'    => $p['slug'],
+                'post_name'    => $slug,
                 'post_content' => $content,
                 'post_excerpt' => $p['excerpt'],
                 'post_status'  => 'publish',
                 'post_type'    => 'aetheris_project',
             );
-            if ($existing) {
+            if ( $existing ) {
                 $post_data['ID'] = $existing[0]->ID;
-                $id = wp_update_post($post_data);
+                $id              = wp_update_post( $post_data );
             } else {
-                $id = wp_insert_post($post_data);
+                $id = wp_insert_post( $post_data );
             }
 
-            $attach_id = $this->attachment_id_by_key($p['img']);
-            if ($id && $attach_id) {
-                set_post_thumbnail($id, $attach_id);
+            $attach_id = $this->attachment_id_by_key( $p['img'] );
+            if ( $id && $attach_id ) {
+                set_post_thumbnail( $id, $attach_id );
             }
             $this->log[] = 'Portfolio project: ' . $p['title'];
+        }
+
+        $this->remove_orphan_portfolio_projects( $known );
+    }
+
+    private function remove_orphan_portfolio_projects( $allowed_slugs ) {
+        $orphans = get_posts(
+            array(
+                'post_type'      => 'aetheris_project',
+                'posts_per_page' => -1,
+                'post_status'    => 'any',
+            )
+        );
+        foreach ( $orphans as $post ) {
+            if ( in_array( $post->post_name, $allowed_slugs, true ) ) {
+                continue;
+            }
+            wp_trash_post( $post->ID );
+            $this->log[] = 'Removed old project: ' . $post->post_title;
+        }
+    }
+
+    private function cleanup_legacy_dummy_content() {
+        $page_slugs = array( 'sample-page', 'portfolio', 'project', 'demo', 'aetheris-demo' );
+        foreach ( $page_slugs as $slug ) {
+            $page = get_page_by_path( $slug );
+            if ( $page ) {
+                wp_trash_post( $page->ID );
+                $this->log[] = 'Removed legacy page: ' . $page->post_title;
+            }
+        }
+
+        $hello = get_posts(
+            array(
+                'name'           => 'hello-world',
+                'post_type'      => 'post',
+                'posts_per_page' => 1,
+            )
+        );
+        if ( $hello ) {
+            wp_trash_post( $hello[0]->ID );
+            $this->log[] = 'Removed default Hello world post.';
+        }
+
+        $old_nav = get_page_by_title( 'Aetheris Primary Nav', OBJECT, 'wp_navigation' );
+        if ( $old_nav ) {
+            wp_delete_post( $old_nav->ID, true );
+            $this->log[] = 'Removed unused block navigation (classic menu in use).';
         }
     }
 

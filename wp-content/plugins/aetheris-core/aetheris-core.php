@@ -89,10 +89,17 @@ class Aetheris_AI_Core {
             array_push( $res['reasoning'], 'Intent: CLIENT_WORK', 'Routing to /work/' );
         }
         // Portfolio archive
-        elseif ( strpos( $q, 'portfolio' ) !== false || strpos( $q, 'work' ) !== false || strpos( $q, 'project' ) !== false ) {
-            $res['answer'] = strpos( $q, 'archive' ) !== false ? 'Opening portfolio archive…' : 'Opening client work…';
+        elseif ( strpos( $q, 'portfolio' ) !== false || ( strpos( $q, 'project' ) !== false && strpos( $q, 'client' ) === false ) ) {
+            $res['answer'] = 'Opening portfolio project archive…';
             $res['action'] = 'navigate';
-            $res['url'] = strpos( $q, 'archive' ) !== false ? home_url( '/portfolio/' ) : home_url( '/work/' );
+            $res['url'] = home_url( '/portfolio/' );
+            $res['color'] = '#9d50bb';
+            array_push( $res['reasoning'], 'Intent: PORTFOLIO_ARCHIVE', 'Routing to /portfolio/' );
+        }
+        elseif ( strpos( $q, 'work' ) !== false || strpos( $q, 'project' ) !== false ) {
+            $res['answer'] = 'Opening client work…';
+            $res['action'] = 'navigate';
+            $res['url'] = home_url( '/work/' );
             $res['color'] = '#9d50bb';
             array_push( $res['reasoning'], 'Intent: PORTFOLIO', 'Routing to work or archive' );
         }

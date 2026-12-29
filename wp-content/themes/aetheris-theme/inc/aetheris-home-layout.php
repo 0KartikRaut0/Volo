@@ -297,6 +297,12 @@ function aetheris_home_sections_html() {
         <span class="logo-cell glass">Nexus</span><span class="logo-cell glass">Orbit Health</span><span class="logo-cell glass">RetailNext</span><span class="logo-cell glass">Pulse HQ</span><span class="logo-cell glass">Ledgerly</span>
     </div>
 
+    <?php
+    if ( function_exists( 'aetheris_social_presence_html' ) ) {
+        echo aetheris_social_presence_html( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+    ?>
+
     <section class="home-section home-cta-block" id="home-contact-cta">
         <div class="card card-strip card-span-12 home-cta-strip">
             <span>Ready when you are</span>

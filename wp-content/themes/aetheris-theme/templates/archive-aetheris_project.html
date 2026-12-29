@@ -1,17 +1,43 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","className":"aetheris-main"} -->
-<main class="wp-block-group aetheris-main">
+<!-- wp:group {"tagName":"main","className":"aetheris-main portfolio-archive-page","layout":{"type":"constrained"}} -->
+<main class="wp-block-group aetheris-main portfolio-archive-page">
+    <!-- wp:html -->
     <div class="aetheris-nebula"></div>
-    <!-- wp:query-title {"type":"archive","textAlign":"center","style":{"typography":{"fontSize":"3rem"}}} /-->
-    <!-- wp:post-template {"layout":{"type":"grid","columnCount":3},"className":"portfolio-grid"} -->
-        <!-- wp:group {"className":"card glass"} -->
-        <div class="wp-block-group card glass">
-            <!-- wp:post-featured-image {"isLink":true,"height":"220px","style":{"border":{"radius":"20px"}}} /-->
-            <!-- wp:post-title {"isLink":true,"level":3} /-->
-            <!-- wp:post-excerpt /-->
-        </div>
-        <!-- /wp:group -->
-    <!-- /wp:post-template -->
+    <header class="portfolio-archive-hero">
+        <p class="contact-eyebrow">Portfolio archive</p>
+        <h1 class="contact-title">Projects</h1>
+        <p class="contact-lead">Case studies across software, websites, and applied AI. Open a project for the client quote, stack, and metrics.</p>
+        <p class="portfolio-archive-links"><a href="/work/">Client voices on Work →</a></p>
+    </header>
+    <!-- /wp:html -->
+
+    <!-- wp:query {"queryId":3,"query":{"perPage":12,"pages":0,"offset":0,"postType":"aetheris_project","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"","inherit":true}} -->
+    <div class="wp-block-query portfolio-archive-query">
+        <!-- wp:post-template {"className":"portfolio-archive-grid","layout":{"type":"grid","columnCount":3}} -->
+            <!-- wp:group {"className":"portfolio-archive-card card card-media","layout":{"type":"constrained"}} -->
+            <div class="wp-block-group portfolio-archive-card card card-media">
+                <!-- wp:post-featured-image {"isLink":true,"height":"240px","style":{"border":{"radius":"20px"}}} /-->
+                <!-- wp:post-title {"level":3,"isLink":true,"style":{"typography":{"textTransform":"uppercase","fontSize":"0.85rem","letterSpacing":"0.06em"}}} /-->
+                <!-- wp:post-excerpt {"moreText":"View case study →"} /-->
+            </div>
+            <!-- /wp:group -->
+        <!-- /wp:post-template -->
+
+        <!-- wp:query-pagination {"layout":{"type":"flex","justifyContent":"center"},"className":"portfolio-pagination"} -->
+            <!-- wp:query-pagination-previous /-->
+            <!-- wp:query-pagination-numbers /-->
+            <!-- wp:query-pagination-next /-->
+        <!-- /wp:query-pagination -->
+
+        <!-- wp:query-no-results -->
+        <!-- wp:paragraph {"align":"center"} -->
+        <p class="has-text-align-center">No projects found. Run <strong>Aetheris Demo Import</strong> from the admin to publish portfolio cases.</p>
+        <!-- /wp:paragraph -->
+        <!-- /wp:query-no-results -->
+    </div>
+    <!-- /wp:query -->
 </main>
 <!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

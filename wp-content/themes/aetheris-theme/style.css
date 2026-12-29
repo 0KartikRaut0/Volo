@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.5.2
+Version: 3.6.6
 Author: AI Assistant
 */
 
@@ -194,11 +194,83 @@ body {
 }
 
 .pricing-tier {
-    text-align: center;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-.pricing-tier .stat-glow-small {
+.pricing-tier .stat-glow-small,
+.pricing-tier .pricing-price {
     font-size: 2.2rem !important;
+    margin: 8px 0;
+}
+
+.pricing-tier--featured {
+    outline: 2px solid var(--accent);
+    box-shadow: 0 20px 50px rgba(0, 210, 255, 0.15);
+}
+
+.pricing-badge {
+    margin: 0 0 8px;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+}
+
+.pricing-cadence {
+    font-size: 0.8rem;
+    opacity: 0.75;
+    margin: 0 0 12px;
+}
+
+.pricing-includes {
+    flex: 1;
+    margin: 12px 0;
+}
+
+.pricing-best-for {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin: 8px 0 0;
+}
+
+.pricing-tier--compact .pricing-price {
+    font-size: 1.6rem !important;
+}
+
+.pricing-compare-wrap {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px !important;
+    overflow-x: auto;
+}
+
+.pricing-compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.pricing-compare th,
+.pricing-compare td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pricing-compare thead th {
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    opacity: 0.65;
+}
+
+.pricing-compare tbody th {
+    color: var(--accent);
+    font-weight: 600;
 }
 
 /* Nebula Background */
@@ -1267,4 +1339,526 @@ body {
 .work-archive-cta {
     width: 100%;
     max-width: 1100px;
+}
+
+/* Portfolio archive + single project */
+.portfolio-archive-page,
+.project-single-page {
+    width: 100%;
+}
+
+.portfolio-archive-hero,
+.project-single-hero {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 28px;
+}
+
+.portfolio-archive-links {
+    margin-top: 12px;
+    font-size: 0.85rem;
+}
+
+.portfolio-archive-links a {
+    color: var(--accent);
+}
+
+.portfolio-archive-query {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.portfolio-archive-grid {
+    width: 100%;
+}
+
+.portfolio-archive-grid > li {
+    list-style: none;
+}
+
+.portfolio-archive-card {
+    display: block !important;
+    text-decoration: none;
+    color: inherit;
+    min-height: 100%;
+    padding: 0 !important;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.portfolio-archive-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+}
+
+.portfolio-archive-card .wp-block-post-featured-image {
+    margin: 0 !important;
+}
+
+.portfolio-archive-card .wp-block-post-featured-image img {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: block;
+    border-radius: 20px 20px 0 0;
+}
+
+.portfolio-archive-card .wp-block-post-title,
+.portfolio-archive-card h3 {
+    padding: 16px 20px 0 !important;
+    margin: 0 !important;
+}
+
+.portfolio-archive-card .wp-block-post-excerpt,
+.portfolio-archive-card .wp-block-post-excerpt p {
+    padding: 8px 20px 20px !important;
+    margin: 0 !important;
+    font-size: 0.9rem;
+    opacity: 0.85;
+}
+
+.portfolio-archive-grid > li:nth-child(6n+1) .portfolio-archive-card { border-left: 4px solid var(--accent); }
+.portfolio-archive-grid > li:nth-child(6n+2) .portfolio-archive-card { background: linear-gradient(160deg, rgba(157, 80, 187, 0.15), rgba(0, 0, 0, 0.2)) !important; }
+.portfolio-archive-grid > li:nth-child(6n+3) .portfolio-archive-card { border: 2px solid rgba(255, 255, 255, 0.12); background: transparent !important; }
+.portfolio-archive-grid > li:nth-child(6n+4) .portfolio-archive-card { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+
+.portfolio-pagination {
+    margin-top: 32px;
+    width: 100%;
+    justify-content: center;
+}
+
+.project-single-title {
+    font-size: clamp(2rem, 5vw, 3.25rem) !important;
+    font-weight: 800 !important;
+}
+
+.project-single-excerpt {
+    max-width: 640px;
+    margin: 0 auto 16px !important;
+    opacity: 0.85;
+}
+
+.project-single-hero-img {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+}
+
+.project-industry {
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    font-size: 0.7rem;
+    color: var(--accent);
+    text-align: center;
+    margin: 0 0 8px;
+}
+
+.project-lead {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto 24px;
+    opacity: 0.9;
+}
+
+.project-single-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 24px;
+    padding: 16px 24px !important;
+}
+
+.project-single-nav a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.project-quote {
+    margin: 0;
+}
+
+/* Services hub + detail */
+.service-page-hero {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 20px;
+}
+
+.service-hub-hero,
+.service-detail-hero {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 28px;
+}
+
+.service-card-title {
+    font-size: 1rem;
+    margin-top: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+}
+
+.service-meta {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin: 12px 0 0;
+}
+
+.service-meta--hero {
+    margin-bottom: 8px;
+}
+
+.service-meta a {
+    color: var(--accent);
+}
+
+.service-deliverables {
+    margin: 0;
+    padding-left: 1.2rem;
+    line-height: 1.7;
+    list-style: disc;
+}
+
+.service-deliverables li {
+    margin-bottom: 8px;
+}
+
+.service-phase-card h3 {
+    margin-top: 0;
+}
+
+.service-process-static .card strong {
+    display: block;
+    color: var(--accent);
+    margin: 6px 0;
+}
+
+.service-related-links {
+    justify-content: center;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.service-hub-grid .service-hub-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.home-cta-strip .home-mini-link {
+    margin-top: 8px;
+}
+
+.software-deliverables-inline {
+    columns: 2;
+    column-gap: 24px;
+}
+
+@media (max-width: 700px) {
+    .software-deliverables-inline {
+        columns: 1;
+    }
+}
+
+.software-case-link {
+    display: block;
+    width: 100%;
+}
+
+.software-cta-card {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.software-hero + .service-detail-hero {
+    margin-bottom: 24px;
+}
+
+.about-team-photo {
+    margin-bottom: 28px;
+}
+
+.about-stats {
+    margin-bottom: 32px;
+}
+
+.about-process {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+@media (min-width: 901px) {
+    .about-process {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+.about-person h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+    color: var(--accent);
+}
+
+.about-role {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity: 0.7;
+    margin: 0 0 10px;
+}
+
+.about-quote {
+    max-width: 720px;
+    margin: 0 auto 12px;
+}
+
+.about-join-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* Footer */
+.aetheris-footer {
+    width: 100%;
+    max-width: 1200px;
+    margin: 32px auto 24px;
+    padding: 0 20px;
+}
+
+.aetheris-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 28px !important;
+    border-radius: 100px !important;
+}
+
+.aetheris-copyright {
+    margin: 0;
+    font-size: 0.72rem;
+    opacity: 0.75;
+    letter-spacing: 0.04em;
+}
+
+.aetheris-footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.aetheris-footer-nav a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.aetheris-footer-nav a:hover {
+    text-decoration: underline;
+}
+
+.footer-sep {
+    opacity: 0.35;
+}
+
+/* Legal pages */
+.legal-page {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.legal-updated {
+    font-size: 0.8rem;
+    opacity: 0.65;
+    margin-top: 8px;
+}
+
+.legal-body {
+    padding: 28px 32px !important;
+    text-align: left;
+}
+
+.legal-section {
+    margin-bottom: 24px;
+}
+
+.legal-section:last-child {
+    margin-bottom: 0;
+}
+
+.legal-section h2 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin: 0 0 10px;
+}
+
+.legal-section p,
+.legal-section li {
+    line-height: 1.65;
+    opacity: 0.9;
+}
+
+.legal-section a {
+    color: var(--accent);
+}
+
+/* Social presence — home & contact */
+.aetheris-social-icons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.aetheris-social-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration: none;
+    transition: transform 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aetheris-social-icon-btn:hover {
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 210, 255, 0.15);
+}
+
+.aetheris-social--contact {
+    padding: 20px !important;
+}
+
+.aetheris-social--contact .aetheris-social-title {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.aetheris-social-lead {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin: 0 0 4px;
+    line-height: 1.5;
+}
+
+.aetheris-social-handles {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 12px;
+}
+
+.aetheris-social-handles li {
+    margin-bottom: 8px;
+}
+
+.aetheris-social-handles a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    text-decoration: none;
+    color: inherit;
+    font-size: 0.85rem;
+    padding: 8px 10px;
+    border-radius: 12px;
+    transition: background 0.2s ease;
+}
+
+.aetheris-social-handles a:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.social-handle-net {
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.social-handle-id {
+    grid-column: 1;
+    opacity: 0.75;
+}
+
+.social-handle-stat {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-size: 0.7rem;
+    opacity: 0.55;
+    text-align: right;
+}
+
+.aetheris-social-mosaic .aetheris-social-intro h3 {
+    margin-top: 0;
+}
+
+.social-widget-kicker {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.55;
+    margin: 0 0 10px;
+}
+
+.social-widget-quote {
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0 0 12px;
+}
+
+.social-widget-meta {
+    font-size: 0.8rem;
+    opacity: 0.7;
+    margin: 0 0 8px;
+}
+
+.social-video-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.social-video-play {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(0, 210, 255, 0.15);
+    color: var(--accent);
+    font-size: 0.75rem;
+}
+
+.aetheris-social-stat code {
+    font-size: 0.75rem;
+    opacity: 0.85;
 }

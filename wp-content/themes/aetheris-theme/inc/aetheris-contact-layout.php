@@ -76,6 +76,11 @@ function aetheris_contact_sections_html() {
                 <li><span class="channel-kicker">Hours</span><span>Mon–Fri · 9:00–18:00</span></li>
                 <li><span class="channel-kicker">Studio inbox</span><span><?php echo $admin; ?> <em>(WP admin — demo)</em></span></li>
             </ul>
+            <?php
+            if ( function_exists( 'aetheris_social_presence_html' ) ) {
+                echo aetheris_social_presence_html( 'contact' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            }
+            ?>
             <div class="card card-minimal contact-side-card">
                 <h3>What happens next</h3>
                 <ol class="contact-steps-list">

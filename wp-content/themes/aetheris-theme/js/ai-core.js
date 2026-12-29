@@ -1,9 +1,12 @@
 /**
  * Aetheris AI Core Interactions
- * Version 3.1.0: Robust CSS Variable Animations
+ * Version 4.0.0: Controlled by Aetheris Control Center
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+    // 0. Safety: Check if Control Center variables exist
+    const control = window.aetherisControl || { showLog: true, voiceEnabled: true, colorShiftEnabled: true };
+
     const nebula = document.querySelector('.aetheris-nebula');
     const aiInput = document.querySelector('#aetheris-ai-input');
     const aiBar = document.querySelector('.ai-command-bar');
@@ -11,45 +14,39 @@ document.addEventListener('DOMContentLoaded', () => {
     const micBtn = document.querySelector('#aetheris-mic-btn');
     const root = document.documentElement;
 
-    // 1. Initial Animations
-    gsap.from('.card', { 
-        duration: 1.2, 
-        y: 30, 
-        stagger: 0.1, 
-        ease: 'power3.out' 
-    });
+    // Handle Log Visibility
+    if (thoughtLog && !control.showLog) {
+        thoughtLog.style.display = 'none';
+    }
 
+    // Handle Mic Visibility
+    if (micBtn && !control.voiceEnabled) {
+        micBtn.style.display = 'none';
+    }
+
+    // 1. Initial Animations
+    gsap.from('.card', { duration: 1.2, y: 30, stagger: 0.1, ease: 'power3.out' });
     if (nebula) {
-        gsap.to(nebula, { 
-            duration: 40, 
-            scale: 1.2, 
-            rotate: 10, 
-            repeat: -1, 
-            yoyo: true, 
-            ease: 'sine.inOut' 
-        });
+        gsap.to(nebula, { duration: 40, scale: 1.2, rotate: 10, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
 
     // 2. Thought Log Logic
     const addLog = (message) => {
-        if (!thoughtLog) return;
+        if (!thoughtLog || !control.showLog) return;
         const logItem = document.createElement('div');
         logItem.innerText = `> ${message.toUpperCase()}`;
         logItem.style.opacity = "0.7";
         thoughtLog.prepend(logItem);
-        
-        if (thoughtLog.children.length > 12) {
-            thoughtLog.removeChild(thoughtLog.lastChild);
-        }
+        if (thoughtLog.children.length > 12) thoughtLog.removeChild(thoughtLog.lastChild);
     };
 
-    // 3. Helper: Map Intent Colors to Nebula Alpha Colors
+    // 3. Helper: Map Intent Colors
     const getNebulaColors = (hex) => {
         const h = hex.toLowerCase();
-        if (h.includes('32cd32')) return { c1: 'rgba(50, 205, 50, 0.4)', c2: 'rgba(34, 139, 34, 0.3)' }; // Green
-        if (h.includes('9d50bb')) return { c1: 'rgba(157, 80, 187, 0.4)', c2: 'rgba(112, 0, 255, 0.3)' }; // Purple
-        if (h.includes('ff4b2b')) return { c1: 'rgba(255, 75, 43, 0.4)', c2: 'rgba(255, 0, 0, 0.3)' }; // Red
-        return { c1: 'rgba(0, 210, 255, 0.25)', c2: 'rgba(157, 80, 187, 0.25)' }; // Default Cyan
+        if (h.includes('32cd32')) return { c1: 'rgba(50, 205, 50, 0.4)', c2: 'rgba(34, 139, 34, 0.3)' }; 
+        if (h.includes('9d50bb')) return { c1: 'rgba(157, 80, 187, 0.4)', c2: 'rgba(112, 0, 255, 0.3)' }; 
+        if (h.includes('ff4b2b')) return { c1: 'rgba(255, 75, 43, 0.4)', c2: 'rgba(255, 0, 0, 0.3)' }; 
+        return { c1: 'rgba(0, 210, 255, 0.25)', c2: 'rgba(157, 80, 187, 0.25)' }; 
     };
 
     // 4. Query Processing
@@ -89,14 +86,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(typeText, data.reasoning ? data.reasoning.length * 300 : 0);
             }
 
-            // VIVID COLOR TRANSITION (CSS VARIABLE METHOD)
-            if (data.color) {
+            // COLOR TRANSITION (Respects Feature Flag)
+            if (data.color && control.colorShiftEnabled) {
                 const colors = getNebulaColors(data.color);
-                
-                // Animate Nebula Colors
                 gsap.to(root, { '--nebula-1': colors.c1, '--nebula-2': colors.c2, duration: 2, ease: 'power2.out' });
-                
-                // Animate Bar and Accent
                 gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}88`, duration: 0.8 });
                 gsap.to(root, { '--accent': data.color, duration: 0.8 });
             }
@@ -116,8 +109,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // Voice Interface
-    if ('webkitSpeechRecognition' in window && micBtn) {
+    // Voice Interface (Respects Feature Flag)
+    if ('webkitSpeechRecognition' in window && micBtn && control.voiceEnabled) {
         const recognition = new webkitSpeechRecognition();
         recognition.onresult = (e) => {
             const t = e.results[0][0].transcript;
@@ -136,5 +129,5 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    addLog('Aetheris Core v3.1 online.');
+    addLog('Aetheris Master Control online.');
 });

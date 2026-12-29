@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Aetheris AI Hyper-Brain
- * Description: Advanced Gemini 1.5 LLM integration for Aetheris AI Core.
- * Version: 1.0.0
+ * Description: Advanced Gemini 1.5 LLM integration, linked to Aetheris Control Center.
+ * Version: 2.0.0
  * Author: AI Assistant
  */
 
@@ -10,41 +10,12 @@ if (!defined('ABSPATH')) exit;
 
 class Aetheris_AI_HyperBrain {
     public function __construct() {
-        add_action('admin_menu', array($this, 'add_settings_page'));
-        add_action('admin_init', array($this, 'register_settings'));
+        // Link to the Centralized Query Filter
         add_filter('aetheris_ai_query_response', array($this, 'get_llm_response'), 10, 2);
     }
 
-    public function register_settings() {
-        register_setting('aetheris_hb_settings', 'aetheris_gemini_key');
-    }
-
-    public function add_settings_page() {
-        add_options_page('Hyper-Brain AI', 'Hyper-Brain AI', 'manage_options', 'aetheris-hyperbrain', array($this, 'settings_page_html'));
-    }
-
-    public function settings_page_html() {
-        ?>
-        <div class="wrap">
-            <h1>Aetheris Hyper-Brain AI</h1>
-            <form method="post" action="options.php">
-                <?php
-                settings_fields('aetheris_hb_settings');
-                ?>
-                <table class="form-table">
-                    <tr valign="top">
-                    <th scope="row">Gemini API Key</th>
-                    <td><input type="password" name="aetheris_gemini_key" value="<?php echo esc_attr(get_option('aetheris_gemini_key')); ?>" class="regular-text" placeholder="Paste Gemini API key" /></td>
-                    </tr>
-                </table>
-                <?php submit_button(); ?>
-            </form>
-            <p>Connects Aetheris AI to a live Gemini 1.5 Flash brain.</p>
-        </div>
-        <?php
-    }
-
     public function get_llm_response($response, $query) {
+        // Fetch API Key from the Centralized Control Center
         $key = get_option('aetheris_gemini_key');
         if (empty($key)) return $response;
 
@@ -62,7 +33,11 @@ class Aetheris_AI_HyperBrain {
         }";
 
         $body = json_encode(['contents' => [['parts' => [['text' => $prompt]]]]]);
-        $api_res = wp_remote_post($url, ['headers' => ['Content-Type' => 'application/json'], 'body' => $body, 'timeout' => 10]);
+        $api_res = wp_remote_post($url, [
+            'headers' => ['Content-Type' => 'application/json'], 
+            'body' => $body, 
+            'timeout' => 15
+        ]);
 
         if (is_wp_error($api_res)) return $response;
 

@@ -1,6 +1,6 @@
 /**
  * Aetheris AI Core Interactions
- * Level 3: Refined UI, Fixed Fading, and Robust Hue Shifts
+ * Version 3.1.0: Robust CSS Variable Animations
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -9,15 +9,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const aiBar = document.querySelector('.ai-command-bar');
     const thoughtLog = document.querySelector('#aetheris-thought-log');
     const micBtn = document.querySelector('#aetheris-mic-btn');
-    const cards = document.querySelectorAll('.card');
+    const root = document.documentElement;
 
-    // 1. Initial Reveal Animations (Fix: Removed opacity:0 to prevent fading issues)
+    // 1. Initial Animations
     gsap.from('.card', { 
         duration: 1.2, 
         y: 30, 
         stagger: 0.1, 
-        ease: 'power3.out',
-        clearProps: "all" // Clears GSAP styles after animation
+        ease: 'power3.out' 
     });
 
     if (nebula) {
@@ -39,46 +38,18 @@ document.addEventListener('DOMContentLoaded', () => {
         logItem.style.opacity = "0.7";
         thoughtLog.prepend(logItem);
         
-        // Remove old logs
         if (thoughtLog.children.length > 12) {
             thoughtLog.removeChild(thoughtLog.lastChild);
         }
     };
 
-    // 3. Voice Command Interface
-    if ('webkitSpeechRecognition' in window && micBtn) {
-        const recognition = new webkitSpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-
-        micBtn.addEventListener('click', () => {
-            recognition.start();
-            micBtn.classList.add('active');
-            addLog('Voice module activated. Listening...');
-            gsap.to(aiBar, { scale: 1.01, duration: 0.3 });
-        });
-
-        recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript;
-            if (aiInput) aiInput.value = transcript;
-            micBtn.classList.remove('active');
-            gsap.to(aiBar, { scale: 1, duration: 0.3 });
-            processQuery(transcript);
-        };
-
-        recognition.onerror = () => {
-            micBtn.classList.remove('active');
-            gsap.to(aiBar, { scale: 1, duration: 0.3 });
-            addLog('Voice module error.');
-        };
-    }
-
-    const getHueShift = (color) => {
-        const c = color.toLowerCase();
-        if (c.includes('ff4b2b')) return 160; // Red
-        if (c.includes('32cd32')) return 100; // Green
-        if (c.includes('9d50bb')) return 280; // Purple
-        return 0; // Default Cyan
+    // 3. Helper: Map Intent Colors to Nebula Alpha Colors
+    const getNebulaColors = (hex) => {
+        const h = hex.toLowerCase();
+        if (h.includes('32cd32')) return { c1: 'rgba(50, 205, 50, 0.4)', c2: 'rgba(34, 139, 34, 0.3)' }; // Green
+        if (h.includes('9d50bb')) return { c1: 'rgba(157, 80, 187, 0.4)', c2: 'rgba(112, 0, 255, 0.3)' }; // Purple
+        if (h.includes('ff4b2b')) return { c1: 'rgba(255, 75, 43, 0.4)', c2: 'rgba(255, 0, 0, 0.3)' }; // Red
+        return { c1: 'rgba(0, 210, 255, 0.25)', c2: 'rgba(157, 80, 187, 0.25)' }; // Default Cyan
     };
 
     // 4. Query Processing
@@ -99,14 +70,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const data = await response.json();
             
-            // Log reasoning
             if (data.reasoning) {
                 data.reasoning.forEach((reason, index) => {
                     setTimeout(() => addLog(reason), index * 300);
                 });
             }
 
-            // Typing effect for answer
             if (aiInput) {
                 aiInput.value = '';
                 let i = 0;
@@ -120,24 +89,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(typeText, data.reasoning ? data.reasoning.length * 300 : 0);
             }
 
-            // VIVID VISUAL FEEDBACK
+            // VIVID COLOR TRANSITION (CSS VARIABLE METHOD)
             if (data.color) {
-                const hue = getHueShift(data.color);
-                gsap.to(aiBar, { 
-                    borderColor: data.color, 
-                    boxShadow: `0 0 60px ${data.color}aa`, 
-                    duration: 0.8 
-                });
-                if (nebula) {
-                    gsap.to(nebula, { 
-                        filter: `blur(100px) hue-rotate(${hue}deg) saturate(2)`, 
-                        opacity: 1,
-                        duration: 2.5 
-                    });
-                }
+                const colors = getNebulaColors(data.color);
+                
+                // Animate Nebula Colors
+                gsap.to(root, { '--nebula-1': colors.c1, '--nebula-2': colors.c2, duration: 2, ease: 'power2.out' });
+                
+                // Animate Bar and Accent
+                gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}88`, duration: 0.8 });
+                gsap.to(root, { '--accent': data.color, duration: 0.8 });
             }
 
-            // Navigation
             if (data.action === 'scroll_to') {
                 setTimeout(() => {
                     const target = document.querySelector(data.target);
@@ -153,12 +116,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    // Voice Interface
+    if ('webkitSpeechRecognition' in window && micBtn) {
+        const recognition = new webkitSpeechRecognition();
+        recognition.onresult = (e) => {
+            const t = e.results[0][0].transcript;
+            if (aiInput) aiInput.value = t;
+            processQuery(t);
+        };
+        micBtn.addEventListener('click', () => {
+            recognition.start();
+            addLog('Mic active...');
+        });
+    }
+
     if (aiInput) {
         aiInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') processQuery(aiInput.value);
         });
     }
 
-    addLog('Aetheris Core initialized.');
-    addLog('All systems nominal.');
+    addLog('Aetheris Core v3.1 online.');
 });

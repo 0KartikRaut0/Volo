@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return 0;
     };
 
-    const aiInput = document.querySelector('.ai-command-bar input');
+    const aiInput = document.querySelector('#aetheris-ai-input') || document.querySelector('.ai-command-bar input');
     const aiBar = document.querySelector('.ai-command-bar');
     
     if (aiInput && aiBar) {

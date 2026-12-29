@@ -18,7 +18,7 @@
     <div class="ai-command-bar-container">
         <div class="ai-command-bar glass">
             <span class="icon">✧</span>
-            <input type="text" placeholder="ENTER_AI_QUERY..." id="aetheris-ai-input">
+            <input type="text" placeholder="I am Aetheris. How can I assist your neural interface today?" id="aetheris-ai-input">
             <span class="mic-btn" id="aetheris-mic-btn" title="Voice Command">🎤</span>
         </div>
     </div>

@@ -1,6 +1,7 @@
 /**
  * Aetheris AI Core Interactions
- * Level 2: Voice, 3D Tilt, Thought Log, and Real LLM Support
+ * Level 3: Refined UI, Voice, Thought Log, and Modular AI Support
+ * (3D Tilt removed as per user request)
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -17,32 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
         gsap.to(nebula, { duration: 40, scale: 1.3, rotate: 15, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }
 
-    // 2. 3D Magnetic Tilt Effect
-    cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const centerX = rect.width / 2;
-            const centerY = rect.height / 2;
-            const rotateX = (y - centerY) / 10;
-            const rotateY = (centerX - x) / 10;
-
-            gsap.to(card, {
-                rotateX: rotateX,
-                rotateY: rotateY,
-                transformPerspective: 1000,
-                duration: 0.1,
-                ease: 'none'
-            });
-        });
-
-        card.addEventListener('mouseleave', () => {
-            gsap.to(card, { rotateX: 0, rotateY: 0, duration: 0.5, ease: 'power2.out' });
-        });
-    });
-
-    // 3. Thought Log Logic
+    // 2. Thought Log Logic
     const addLog = (message) => {
         if (!thoughtLog) return;
         const logItem = document.createElement('div');
@@ -56,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    // 4. Voice Command Interface
+    // 3. Voice Command Interface
     if ('webkitSpeechRecognition' in window && micBtn) {
         const recognition = new webkitSpeechRecognition();
         recognition.continuous = false;
@@ -66,29 +42,32 @@ document.addEventListener('DOMContentLoaded', () => {
             recognition.start();
             micBtn.classList.add('active');
             addLog('Voice module activated. Listening...');
+            gsap.to(aiBar, { scale: 1.02, duration: 0.3 });
         });
 
         recognition.onresult = (event) => {
             const transcript = event.results[0][0].transcript;
             aiInput.value = transcript;
             micBtn.classList.remove('active');
+            gsap.to(aiBar, { scale: 1, duration: 0.3 });
             processQuery(transcript);
         };
 
         recognition.onerror = () => {
             micBtn.classList.remove('active');
+            gsap.to(aiBar, { scale: 1, duration: 0.3 });
             addLog('Voice module error.');
         };
     }
 
-    // 5. Query Processing
+    // 4. Query Processing
     const processQuery = async (query) => {
         if (!query || query.includes('...')) return;
 
         aiInput.value = 'THINKING...';
         addLog(`Analyzing intent: "${query}"`);
         
-        gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 40px rgba(157, 80, 187, 0.8)', duration: 0.4 });
+        gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 60px rgba(157, 80, 187, 0.4)', duration: 0.4 });
 
         try {
             const response = await fetch(aetherisVars.restUrl + '/query', {
@@ -121,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Visuals
             if (data.color) {
                 const hue = getHueShift(data.color);
-                gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 50px ${data.color}aa`, duration: 0.8 });
+                gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}aa`, duration: 0.8 });
                 if (nebula) {
                     gsap.to(nebula, { filter: `blur(80px) hue-rotate(${hue}deg) saturate(2)`, duration: 2.5 });
                 }

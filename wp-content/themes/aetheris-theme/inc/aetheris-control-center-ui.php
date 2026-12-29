@@ -143,6 +143,8 @@ function aetheris_cc_render_experience_panel() {
 			</td>
 		</tr>
 	<?php aetheris_cc_card_close(); ?>
+
+	<?php do_action( 'aetheris_control_center_after_experience' ); ?>
 	<?php
 }
 

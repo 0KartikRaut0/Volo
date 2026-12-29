@@ -1,0 +1,197 @@
+.aetheris-chatbot {
+	position: fixed;
+	bottom: 24px;
+	z-index: 99990;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 12px;
+	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+	pointer-events: none;
+}
+
+.aetheris-chatbot.is-left {
+	left: 24px;
+	align-items: flex-start;
+}
+
+.aetheris-chatbot.is-right {
+	right: 24px;
+}
+
+.aetheris-chatbot-panel,
+.aetheris-chatbot-launcher {
+	pointer-events: auto;
+}
+
+.aetheris-chatbot-launcher {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 18px;
+	border-radius: 100px;
+	border: 1px solid rgba(0, 210, 255, 0.35);
+	background: rgba(3, 0, 20, 0.85);
+	backdrop-filter: blur(20px);
+	color: #fff;
+	cursor: pointer;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aetheris-chatbot-launcher:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 16px 48px rgba(0, 210, 255, 0.2);
+}
+
+.aetheris-chatbot.is-open .aetheris-chatbot-launcher {
+	opacity: 0.85;
+}
+
+.aetheris-chatbot-launcher-label {
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.aetheris-chatbot-panel {
+	width: min(360px, calc(100vw - 32px));
+	max-height: min(520px, 70vh);
+	display: flex;
+	flex-direction: column;
+	border-radius: 20px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	background: rgba(3, 0, 20, 0.92);
+	backdrop-filter: blur(24px);
+	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+	overflow: hidden;
+}
+
+.aetheris-chatbot-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 14px 16px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aetheris-chatbot-header-title {
+	font-weight: 700;
+	font-size: 0.85rem;
+	color: #00d2ff;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+}
+
+.aetheris-chatbot-close {
+	background: transparent;
+	border: none;
+	color: #fff;
+	font-size: 1.4rem;
+	line-height: 1;
+	cursor: pointer;
+	opacity: 0.7;
+}
+
+.aetheris-chatbot-messages {
+	flex: 1;
+	overflow-y: auto;
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	min-height: 200px;
+	max-height: 320px;
+}
+
+.aetheris-chatbot-msg {
+	max-width: 88%;
+	padding: 10px 14px;
+	border-radius: 16px;
+	font-size: 0.88rem;
+	line-height: 1.45;
+}
+
+.aetheris-chatbot-msg--user {
+	align-self: flex-end;
+	background: rgba(0, 210, 255, 0.15);
+	border: 1px solid rgba(0, 210, 255, 0.25);
+}
+
+.aetheris-chatbot-msg--bot,
+.aetheris-chatbot-msg--thinking {
+	align-self: flex-start;
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aetheris-chatbot-msg--thinking {
+	opacity: 0.65;
+	font-style: italic;
+}
+
+.aetheris-chatbot-quick {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 0 16px 10px;
+}
+
+.aetheris-chatbot-quick button {
+	font-size: 0.7rem;
+	padding: 6px 12px;
+	border-radius: 100px;
+	border: 1px solid rgba(157, 80, 187, 0.4);
+	background: rgba(157, 80, 187, 0.12);
+	color: #fff;
+	cursor: pointer;
+}
+
+.aetheris-chatbot-form {
+	display: flex;
+	gap: 8px;
+	padding: 12px 16px 16px;
+	border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aetheris-chatbot-form input {
+	flex: 1;
+	border-radius: 12px;
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	background: rgba(0, 0, 0, 0.35);
+	color: #fff;
+	padding: 10px 12px;
+	font-size: 0.88rem;
+}
+
+.aetheris-chatbot-form input:focus {
+	outline: 2px solid rgba(0, 210, 255, 0.4);
+}
+
+.aetheris-chatbot-send {
+	border: none;
+	border-radius: 12px;
+	padding: 10px 16px;
+	font-weight: 700;
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	background: #00d2ff;
+	color: #030014;
+	cursor: pointer;
+}
+
+@media (max-width: 480px) {
+	.aetheris-chatbot-launcher-label {
+		display: none;
+	}
+	.aetheris-chatbot {
+		bottom: 16px;
+	}
+	.aetheris-chatbot.is-right {
+		right: 16px;
+	}
+	.aetheris-chatbot.is-left {
+		left: 16px;
+	}
+}

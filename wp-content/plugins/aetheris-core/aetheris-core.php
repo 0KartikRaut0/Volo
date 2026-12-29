@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: Essential Agentic logic for site navigation and Intent Engine fallback.
- * Version: 2.3.0
+ * Version: 2.3.1
  * Author: AI Assistant
  */
 
@@ -136,7 +136,7 @@ class Aetheris_AI_Core {
             array_push($res['reasoning'], 'Intent detected: WEB_SERVICES', 'Routing to /services/');
         }
         // 3. Contact Intent (Redirect to Page)
-        elseif (strpos($q, 'contact') !== false || strpos($q, 'hire') !== false || strpos($q, 'talk') !== false) {
+        elseif ( strpos( $q, 'contact' ) !== false || strpos( $q, 'hire' ) !== false || strpos( $q, 'talk' ) !== false || strpos( $q, 'book' ) !== false || strpos( $q, 'call' ) !== false ) {
             $res['answer'] = "Initializing communication uplink...";
             $res['action'] = 'navigate';
             $res['url'] = site_url('/contact/');

@@ -156,7 +156,7 @@ function aetheris_cc_render_ai_panel() {
 	$key  = get_option( 'aetheris_gemini_key', '' );
 	$has_key = $key !== '';
 	?>
-	<p class="aetheris-cc-panel-lead">Powers smart replies in the <strong>AI command bar</strong>. Without an API key, the bar still works with built-in shortcuts only.</p>
+	<p class="aetheris-cc-panel-lead">Powers the <strong>command bar</strong> and <strong>chatbot</strong>. <strong>Aetheris Site Knowledge</strong> answers from your pages (keywords, auto-updated on edit). Add Gemini below for richer phrasing on top of that context.</p>
 
 	<?php if ( ! $has_key ) : ?>
 		<div class="aetheris-cc-callout aetheris-cc-callout--warn">No API key saved yet. Add one below to enable Gemini-powered answers.</div>
@@ -185,6 +185,8 @@ function aetheris_cc_render_ai_panel() {
 			</td>
 		</tr>
 	<?php aetheris_cc_card_close(); ?>
+
+	<?php do_action( 'aetheris_control_center_after_ai' ); ?>
 	<?php
 }
 

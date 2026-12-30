@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: Essential Agentic logic for site navigation and Intent Engine fallback.
- * Version: 2.3.1
+ * Version: 2.4.0
  * Author: AI Assistant
  */
 
@@ -167,12 +167,15 @@ class Aetheris_AI_Core {
             $res['color'] = '#ff4b2b';
             array_push($res['reasoning'], 'Intent: URGENT_SUPPORT', 'Contact escalation');
         }
-        // 7. Default
+        // 7. Default — site knowledge plugin lists real topics when active
         else {
-            $res['answer'] = "Aetheris AI is standing by. All systems nominal.";
+            if ( class_exists( 'Aetheris_Knowledge_Resolver' ) ) {
+                return Aetheris_Knowledge_Resolver::help_fallback();
+            }
+            $res['answer'] = 'Ask about pricing, services, software, our work, or contact — or say "open contact" to reach us.';
             $res['action'] = 'none';
             $res['color'] = '#00d2ff';
-            array_push($res['reasoning'], 'Intent unclear.', 'Maintaining equilibrium.');
+            array_push($res['reasoning'], 'Intent unclear.', 'Keyword hints only.' );
         }
 
         return $res;

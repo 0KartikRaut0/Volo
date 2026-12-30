@@ -191,15 +191,12 @@ class Aetheris_AI_Core {
             $res['color'] = '#ff4b2b';
             array_push($res['reasoning'], 'Intent: URGENT_SUPPORT', 'Contact escalation');
         }
-        // 7. Default — site knowledge plugin lists real topics when active
+        // 7. Default
         else {
-            if ( class_exists( 'Aetheris_Knowledge_Resolver' ) ) {
-                return Aetheris_Knowledge_Resolver::help_fallback();
-            }
             $res['answer'] = 'Ask about pricing, services, software, our work, or contact — or say "open contact" to reach us.';
             $res['action'] = 'none';
             $res['color'] = '#00d2ff';
-            array_push($res['reasoning'], 'Intent unclear.', 'Keyword hints only.' );
+            array_push( $res['reasoning'], 'Intent unclear.', 'Keyword hints only.' );
         }
 
         return $res;

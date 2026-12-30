@@ -156,7 +156,7 @@ function aetheris_cc_render_ai_panel() {
 	$key  = get_option( 'aetheris_gemini_key', '' );
 	$has_key = $key !== '';
 	?>
-	<p class="aetheris-cc-panel-lead">Powers the <strong>command bar</strong> and <strong>chatbot</strong>. <strong>Aetheris Site Knowledge</strong> answers from your pages (keywords, auto-updated on edit). Add Gemini below for richer phrasing on top of that context.</p>
+	<p class="aetheris-cc-panel-lead">Powers the <strong>command bar</strong> and <strong>chatbot</strong>. Built-in keyword routing works without an API key; add Gemini below for richer answers.</p>
 
 	<?php if ( ! $has_key ) : ?>
 		<div class="aetheris-cc-callout aetheris-cc-callout--warn">No API key saved yet. Add one below to enable Gemini-powered answers.</div>

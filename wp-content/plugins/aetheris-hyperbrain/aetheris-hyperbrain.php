@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris AI Hyper-Brain
  * Description: Advanced Gemini LLM integration, linked to Aetheris Control Center.
- * Version: 2.2.0
+ * Version: 2.2.1
  * Author: AI Assistant
  */
 
@@ -24,19 +24,12 @@ class Aetheris_AI_HyperBrain {
         }
 
         $site_name = get_bloginfo('name');
-        $context   = '';
-        if (function_exists('aetheris_ai_get_knowledge_context')) {
-            $context = aetheris_ai_get_knowledge_context($query);
-        }
+        $home      = home_url('/');
 
-        $context_block = $context
-            ? "SITE CONTEXT (only use facts from here):\n" . $context . "\n\n"
-            : '';
+        $prompt = "You are the AI assistant for the website \"{$site_name}\" ({$home}).
+Visitor question: \"{$query}\"
 
-        $prompt = "You are the AI assistant for the website \"{$site_name}\".
-{$context_block}Visitor question: \"{$query}\"
-
-Answer helpfully using ONLY the site context when provided. If the context does not contain the answer, say you are not sure and suggest they visit Contact or ask about pricing, services, or work.
+Answer as a helpful site guide for a software/web services company. Topics: software, websites, pricing, services, client work, portfolio, about, contact. If unsure, suggest they visit Contact or ask to open pricing/services/work.
 Respond ONLY with valid JSON (no markdown):
 {
   \"answer\": \"Clear reply in 1-4 sentences for the visitor\",

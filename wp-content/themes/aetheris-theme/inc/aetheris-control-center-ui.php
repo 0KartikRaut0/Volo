@@ -33,6 +33,10 @@ add_action( 'admin_enqueue_scripts', 'aetheris_cc_admin_ui_assets', 15 );
 function aetheris_cc_render_dashboard() {
 	$main_active = isset( $_GET['cc_tab'] ) ? sanitize_key( wp_unslash( $_GET['cc_tab'] ) ) : 'experience'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	$main_tabs   = array(
+		'site'       => array(
+			'label' => 'Site content & links',
+			'desc'  => 'Social URLs, showreel, where to edit pages',
+		),
 		'experience' => array(
 			'label' => 'Visitor experience',
 			'desc'  => 'Side log, voice mic, background motion',
@@ -55,7 +59,7 @@ function aetheris_cc_render_dashboard() {
 	<div class="wrap aetheris-cc-wrap">
 		<header class="aetheris-cc-header">
 			<h1>Aetheris Control Center</h1>
-			<p class="aetheris-cc-tagline">One place to tune how your site looks and how the AI command bar behaves. Pick a topic below, change settings, then save.</p>
+			<p class="aetheris-cc-tagline">Globals (social, video, branding) live here. Page text and images live in <strong>Pages</strong> and <strong>Portfolio Projects</strong> in the block editor.</p>
 		</header>
 
 		<form method="post" action="options.php" class="aetheris-cc-form">
@@ -81,6 +85,13 @@ function aetheris_cc_render_dashboard() {
 				</div>
 
 				<div class="aetheris-cc-tabpanels">
+					<div id="aetheris-cc-panel-site" class="aetheris-cc-panel" role="tabpanel" <?php echo 'site' === $main_active ? '' : 'hidden'; ?>>
+						<?php
+						if ( function_exists( 'aetheris_cc_render_site_content_panel' ) ) {
+							aetheris_cc_render_site_content_panel();
+						}
+						?>
+					</div>
 					<div id="aetheris-cc-panel-experience" class="aetheris-cc-panel" role="tabpanel" <?php echo 'experience' === $main_active ? '' : 'hidden'; ?>>
 						<?php aetheris_cc_render_experience_panel(); ?>
 					</div>

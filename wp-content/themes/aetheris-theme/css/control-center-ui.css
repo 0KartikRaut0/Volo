@@ -225,3 +225,13 @@
 .aetheris-cc-select {
 	min-width: 200px;
 }
+
+.aetheris-cc-list {
+	margin: 8px 0 0 1.2em;
+	line-height: 1.55;
+	max-width: 640px;
+}
+
+.aetheris-cc-list li {
+	margin-bottom: 6px;
+}

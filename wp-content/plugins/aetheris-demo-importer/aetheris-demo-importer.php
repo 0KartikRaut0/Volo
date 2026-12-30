@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Demo Importer
  * Description: Full portfolio demo — pages, media, videos, projects, and blog posts (swap dummy data for real).
- * Version: 2.5.8
+ * Version: 2.6.0
  * Author: AI Assistant
  */
 
@@ -54,14 +54,21 @@ class Aetheris_Demo_Importer_Plugin {
         $log = array();
         if (isset($_POST['import_demo']) && check_admin_referer('aetheris_demo_import')) {
             $importer = new Aetheris_Demo_Import();
-            $log = $importer->run();
+            $log = $importer->run(
+                array(
+                    'overwrite_page_content' => ! empty( $_POST['overwrite_page_content'] ),
+                )
+            );
         }
         ?>
         <div class="wrap" style="background:#030014;color:#fff;padding:30px;border-radius:16px;max-width:900px;">
             <h1 style="color:#00d2ff;">Aetheris Full Demo Package</h1>
-            <p>Imports <strong>all portfolio pages</strong>, uploads <strong>images to Media Library</strong>, adds <strong>demo videos</strong>, <strong>6 projects</strong>, and <strong>3 blog posts</strong>. Replace text/images later — structure stays.</p>
+            <p>Imports pages, media, projects, and posts. Edit page text and images in <strong>Pages</strong> / <strong>Portfolio Projects</strong>; set social links and showreel in <strong>Aetheris Control → Site content &amp; links</strong>.</p>
             <form method="post">
                 <?php wp_nonce_field('aetheris_demo_import'); ?>
+                <p style="margin:16px 0;">
+                    <label><input type="checkbox" name="overwrite_page_content" value="1" /> <strong>Overwrite page content</strong> — replaces Home, About, Software, etc. with demo HTML (erases block editor changes).</label>
+                </p>
                 <input type="submit" name="import_demo" class="button button-primary" value="🚀 Import Full Portfolio Demo" style="background:#9d50bb;border:none;height:48px;padding:0 32px;font-size:1rem;border-radius:8px;">
             </form>
             <?php if (!empty($log)) : ?>

@@ -16,13 +16,26 @@ class Aetheris_Demo_Import {
     /** @var string[] */
     private $log = array();
 
-    public function run() {
+    /** @var bool */
+    private $overwrite_page_content = false;
+
+    /**
+     * @param array<string, mixed> $args overwrite_page_content bool
+     * @return string[]
+     */
+    public function run( $args = array() ) {
+        $this->overwrite_page_content = ! empty( $args['overwrite_page_content'] );
         require_once ABSPATH . 'wp-admin/includes/file.php';
         require_once ABSPATH . 'wp-admin/includes/media.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
         require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
 
         $this->log[] = 'Starting full portfolio demo import…';
+        if ( $this->overwrite_page_content ) {
+            $this->log[] = 'Page content will be replaced with demo HTML.';
+        } else {
+            $this->log[] = 'Existing page content will be kept (only empty pages get demo HTML).';
+        }
 
         $this->cleanup_legacy_dummy_content();
         $this->import_all_media();
@@ -87,10 +100,28 @@ class Aetheris_Demo_Import {
         }
 
         update_option( 'aetheris_demo_image_urls', $this->media );
-        update_option(
-            'aetheris_demo_video_url',
-            'https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-background-27447-large.mp4'
-        );
+        $demo_video = 'https://assets.mixkit.co/videos/preview/mixkit-abstract-technology-network-background-27447-large.mp4';
+        update_option( 'aetheris_demo_video_url', $demo_video );
+        if ( function_exists( 'aetheris_sanitize_globals_settings' ) && function_exists( 'aetheris_get_globals' ) ) {
+            $globals = aetheris_get_globals();
+            $globals['showreel_url'] = $demo_video;
+            $globals['showreel_id']  = 0;
+            update_option( 'aetheris_globals_settings', aetheris_sanitize_globals_settings( $globals ) );
+        }
+    }
+
+    /**
+     * @param int $page_id Page ID.
+     */
+    private function should_replace_page_content( $page_id ) {
+        if ( $this->overwrite_page_content ) {
+            return true;
+        }
+        $post = get_post( $page_id );
+        if ( ! $post || 'page' !== $post->post_type ) {
+            return true;
+        }
+        return trim( (string) $post->post_content ) === '';
     }
 
     private function import_local_file($path, $filename) {
@@ -360,9 +391,14 @@ class Aetheris_Demo_Import {
             return;
         }
         update_option( 'aetheris_demo_image_urls', $this->media );
+        $page_id = (int) $map['home'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped home page content (already has editor content).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['home'],
+                'ID'           => $page_id,
                 'post_content' => aetheris_get_home_page_block_content(),
             ),
             true
@@ -378,9 +414,14 @@ class Aetheris_Demo_Import {
         if ( empty( $map['contact'] ) || ! function_exists( 'aetheris_contact_sections_html' ) ) {
             return;
         }
+        $page_id = (int) $map['contact'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped contact page content (preserved).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['contact'],
+                'ID'           => $page_id,
                 'post_content' => $this->wrap_main( aetheris_contact_sections_html() ),
             ),
             true
@@ -412,10 +453,15 @@ class Aetheris_Demo_Import {
             if ( empty( $map[ $map_key ] ) ) {
                 continue;
             }
+            $page_id = (int) $map[ $map_key ];
+            if ( ! $this->should_replace_page_content( $page_id ) ) {
+                $this->log[] = 'Skipped services page content: ' . $map_key;
+                continue;
+            }
             $html = is_string( $callback ) ? call_user_func( $callback ) : $callback();
             $updated = wp_update_post(
                 array(
-                    'ID'           => (int) $map[ $map_key ],
+                    'ID'           => $page_id,
                     'post_content' => $this->wrap_main( $html ),
                 ),
                 true
@@ -437,7 +483,7 @@ class Aetheris_Demo_Import {
     }
 
     private function refresh_legal_pages( $map ) {
-        if ( ! empty( $map['privacy'] ) && function_exists( 'aetheris_privacy_policy_sections_html' ) ) {
+        if ( ! empty( $map['privacy'] ) && function_exists( 'aetheris_privacy_policy_sections_html' ) && $this->should_replace_page_content( (int) $map['privacy'] ) ) {
             wp_update_post(
                 array(
                     'ID'           => (int) $map['privacy'],
@@ -447,7 +493,7 @@ class Aetheris_Demo_Import {
             update_option( 'wp_page_for_privacy_policy', (int) $map['privacy'] );
             $this->log[] = 'Privacy policy page published and linked in WordPress settings.';
         }
-        if ( ! empty( $map['copyright'] ) && function_exists( 'aetheris_copyright_sections_html' ) ) {
+        if ( ! empty( $map['copyright'] ) && function_exists( 'aetheris_copyright_sections_html' ) && $this->should_replace_page_content( (int) $map['copyright'] ) ) {
             wp_update_post(
                 array(
                     'ID'           => (int) $map['copyright'],
@@ -462,9 +508,14 @@ class Aetheris_Demo_Import {
         if ( empty( $map['pricing'] ) || ! function_exists( 'aetheris_pricing_sections_html' ) ) {
             return;
         }
+        $page_id = (int) $map['pricing'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped pricing page content (preserved).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['pricing'],
+                'ID'           => $page_id,
                 'post_content' => $this->wrap_main( aetheris_pricing_sections_html() ),
             ),
             true
@@ -480,9 +531,14 @@ class Aetheris_Demo_Import {
         if ( empty( $map['about'] ) || ! function_exists( 'aetheris_about_sections_html' ) ) {
             return;
         }
+        $page_id = (int) $map['about'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped about page content (preserved).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['about'],
+                'ID'           => $page_id,
                 'post_content' => $this->wrap_main( aetheris_about_sections_html() ),
             ),
             true
@@ -498,9 +554,14 @@ class Aetheris_Demo_Import {
         if ( empty( $map['software'] ) || ! function_exists( 'aetheris_software_sections_html' ) ) {
             return;
         }
+        $page_id = (int) $map['software'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped software page content (preserved).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['software'],
+                'ID'           => $page_id,
                 'post_content' => $this->wrap_main( aetheris_software_sections_html() ),
             ),
             true
@@ -516,9 +577,14 @@ class Aetheris_Demo_Import {
         if ( empty( $map['work'] ) || ! function_exists( 'aetheris_work_sections_html' ) ) {
             return;
         }
+        $page_id = (int) $map['work'];
+        if ( ! $this->should_replace_page_content( $page_id ) ) {
+            $this->log[] = 'Skipped work page content (preserved).';
+            return;
+        }
         $updated = wp_update_post(
             array(
-                'ID'           => (int) $map['work'],
+                'ID'           => $page_id,
                 'post_content' => $this->wrap_main( aetheris_work_sections_html() ),
             ),
             true

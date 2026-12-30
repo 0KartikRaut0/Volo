@@ -39,7 +39,7 @@ function aetheris_software_sections_html() {
                 <video class="home-demo-video" controls playsinline preload="metadata" poster="<?php echo esc_url( aetheris_demo_image_url( 'ai_dashboard' ) ); ?>">
                     <source src="<?php echo $video; ?>" type="video/mp4">
                 </video>
-                <p class="video-caption">Demo reel — replace with your product walkthrough.</p>
+                <p class="video-caption">Demo reel — set in Aetheris Control → Site content &amp; links.</p>
             </div>
             <div class="card card-gradient card-span-5">
                 <h3>What we ship</h3>

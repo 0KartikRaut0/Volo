@@ -1,13 +1,14 @@
 <?php
 /**
  * Aetheris AI functions and definitions
- * Version: 3.8.4
+ * Version: 3.9.0
  */
 
 require_once get_template_directory() . '/inc/aetheris-home-layout.php';
 require_once get_template_directory() . '/inc/aetheris-control-center-ui.php';
 require_once get_template_directory() . '/inc/aetheris-branding.php';
 require_once get_template_directory() . '/inc/aetheris-atmosphere.php';
+require_once get_template_directory() . '/inc/aetheris-site-globals.php';
 require_once get_template_directory() . '/inc/aetheris-social-layout.php';
 require_once get_template_directory() . '/inc/aetheris-contact-layout.php';
 require_once get_template_directory() . '/inc/aetheris-services-layout.php';
@@ -74,12 +75,45 @@ function aetheris_setup() {
             )
         );
     }
+
+    if ( function_exists( 'aetheris_contact_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/contact-page',
+            array(
+                'title'      => __( 'Contact Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_contact_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
+
+    if ( function_exists( 'aetheris_work_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/work-page',
+            array(
+                'title'      => __( 'Client Work Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_work_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
+
+    if ( function_exists( 'aetheris_services_hub_sections_html' ) ) {
+        register_block_pattern(
+            'aetheris/services-hub',
+            array(
+                'title'      => __( 'Services Hub Page', 'aetheris' ),
+                'categories' => array( 'aetheris' ),
+                'content'    => '<!-- wp:html -->' . aetheris_services_hub_sections_html() . '<!-- /wp:html -->',
+            )
+        );
+    }
 }
 add_action('after_setup_theme', 'aetheris_setup');
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.8.4');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.9.0');
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);

@@ -33,6 +33,9 @@ function aetheris_demo_image_url( $key ) {
 }
 
 function aetheris_home_demo_video_url() {
+    if ( function_exists( 'aetheris_showreel_video_url' ) ) {
+        return aetheris_showreel_video_url();
+    }
     $url = get_option( 'aetheris_demo_video_url', '' );
     if ( $url ) {
         return $url;

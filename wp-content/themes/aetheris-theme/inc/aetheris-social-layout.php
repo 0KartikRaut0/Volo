@@ -13,43 +13,23 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, array{ id: string, label: string, url: string, handle: string, stat?: string }>
  */
 function aetheris_social_profiles() {
-	$profiles = array(
-		array(
-			'id'     => 'linkedin',
-			'label'  => 'LinkedIn',
-			'url'    => 'https://www.linkedin.com/company/aetheris-studio',
-			'handle' => '@aetheris-studio',
-			'stat'   => '12k+ followers',
-		),
-		array(
-			'id'     => 'x',
-			'label'  => 'X (Twitter)',
-			'url'    => 'https://x.com/aetherisai',
-			'handle' => '@aetherisai',
-			'stat'   => '3.2k followers',
-		),
-		array(
-			'id'     => 'github',
-			'label'  => 'GitHub',
-			'url'    => 'https://github.com/aetheris-studio',
-			'handle' => 'aetheris-studio',
-			'stat'   => 'Open-source snippets',
-		),
-		array(
-			'id'     => 'youtube',
-			'label'  => 'YouTube',
-			'url'    => 'https://www.youtube.com/@aetherisstudio',
-			'handle' => '@aetherisstudio',
-			'stat'   => 'Ship logs & tutorials',
-		),
-		array(
-			'id'     => 'instagram',
-			'label'  => 'Instagram',
-			'url'    => 'https://www.instagram.com/aetherisstudio',
-			'handle' => '@aetherisstudio',
-			'stat'   => 'Studio culture',
-		),
-	);
+	if ( function_exists( 'aetheris_social_profiles_from_globals' ) ) {
+		$profiles = aetheris_social_profiles_from_globals();
+	} else {
+		$profiles = array();
+	}
+	if ( empty( $profiles ) ) {
+		$d = function_exists( 'aetheris_globals_defaults' ) ? aetheris_globals_defaults() : array();
+		foreach ( $d['social'] ?? array() as $id => $row ) {
+			$profiles[] = array(
+				'id'     => $id,
+				'label'  => $id,
+				'url'    => $row['url'],
+				'handle' => $row['handle'],
+				'stat'   => $row['stat'] ?? '',
+			);
+		}
+	}
 
 	return apply_filters( 'aetheris_social_profiles', $profiles );
 }
@@ -175,7 +155,7 @@ function aetheris_social_presence_html( $context = 'home' ) {
 			<div class="card card-stat card-span-4 aetheris-social-stat">
 				<p class="stat-label">Community</p>
 				<p class="stat-glow-small">5</p>
-				<p>Channels · swap URLs in <code>aetheris_social_profiles</code> filter</p>
+				<p>Channels · edit URLs in <strong>Aetheris Control → Site content &amp; links</strong></p>
 			</div>
 			<div class="card card-media card-span-8 aetheris-social-widget aetheris-social-widget--video">
 				<div class="social-video-placeholder glass">

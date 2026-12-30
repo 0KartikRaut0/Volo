@@ -546,6 +546,10 @@ function aetheris_branding_frontend_styles() {
 	min-width: 0;
 	max-width: 200px;
 }
+.aetheris-header .aetheris-brand-text--tag-beside_wordmark .aetheris-brand-tagline,
+.aetheris-header .aetheris-brand-text--tag-left_of_wordmark .aetheris-brand-tagline {
+	max-width: none;
+}
 ';
 	wp_add_inline_style( 'aetheris-style', $css );
 }

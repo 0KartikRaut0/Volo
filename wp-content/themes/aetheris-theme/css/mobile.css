@@ -122,23 +122,41 @@
 
 	.aetheris-header .aetheris-brand {
 		flex: 1 1 auto;
-		flex-direction: column;
-		align-items: flex-start;
-		justify-content: center;
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
 		align-self: center;
 		max-width: calc(100% - 44px);
-		gap: 0 !important;
+		gap: 8px !important;
 		padding: 0;
 		margin: 0;
-	}
-
-	.aetheris-header .aetheris-brand-text {
-		gap: 1px !important;
 		min-width: 0;
 	}
 
+	.aetheris-header .aetheris-brand--logo-above_text,
+	.aetheris-header .aetheris-brand--logo-below_text {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px !important;
+	}
+
+	.aetheris-header .aetheris-brand-text {
+		flex: 1 1 auto;
+		min-width: 0;
+		width: auto;
+		max-width: 100%;
+	}
+
+	/* Respect Control Center: next to name / left of name */
 	.aetheris-header .aetheris-brand-text--tag-beside_wordmark,
 	.aetheris-header .aetheris-brand-text--tag-left_of_wordmark {
+		flex-direction: row !important;
+		flex-wrap: nowrap !important;
+		align-items: center !important;
+		gap: 6px 8px !important;
+	}
+
+	.aetheris-header .aetheris-brand-text--tag-below_wordmark {
 		flex-direction: column !important;
 		align-items: flex-start !important;
 		gap: 1px !important;
@@ -151,20 +169,35 @@
 		letter-spacing: 0.08em;
 		white-space: nowrap;
 		margin: 0 !important;
+		flex: 0 0 auto;
 	}
 
 	.aetheris-header .aetheris-brand-tagline,
 	.aetheris-header .aetheris-brand .wp-block-site-tagline {
+		font-size: clamp(0.52rem, 2.6vw, 0.62rem) !important;
+		line-height: 1.2 !important;
+		opacity: 0.72;
+		margin: 0 !important;
+		min-width: 0;
+	}
+
+	.aetheris-header .aetheris-brand-text--tag-beside_wordmark .aetheris-brand-tagline,
+	.aetheris-header .aetheris-brand-text--tag-left_of_wordmark .aetheris-brand-tagline {
+		display: block !important;
+		flex: 1 1 auto;
+		max-width: none !important;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.aetheris-header .aetheris-brand-text--tag-below_wordmark .aetheris-brand-tagline {
 		display: -webkit-box !important;
 		-webkit-line-clamp: 1;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
-		font-size: 0.58rem !important;
-		line-height: 1.2 !important;
-		opacity: 0.72;
-		margin: 0 !important;
-		max-width: 100%;
 		white-space: normal;
+		max-width: 100%;
 	}
 
 	/* Legacy headers: brand + menu shortcode without header-bar wrapper */

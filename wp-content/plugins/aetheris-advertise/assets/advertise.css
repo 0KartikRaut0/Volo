@@ -1,0 +1,143 @@
+.aetheris-ad {
+	position: relative;
+	width: 100%;
+	max-width: 1100px;
+	margin: 0 auto 28px;
+	padding: 18px 20px 18px 22px;
+	border-radius: 20px;
+	border: 1px solid rgba(0, 210, 255, 0.22) !important;
+	background: rgba(3, 0, 20, 0.72) !important;
+	backdrop-filter: blur(18px);
+	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+	font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+	box-sizing: border-box;
+}
+
+.aetheris-ad.is-hidden {
+	display: none !important;
+}
+
+.aetheris-ad__label {
+	position: absolute;
+	top: 12px;
+	left: 16px;
+	font-size: 0.65rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: rgba(0, 210, 255, 0.85);
+}
+
+.aetheris-ad__dismiss {
+	position: absolute;
+	top: 10px;
+	right: 12px;
+	width: 32px;
+	height: 32px;
+	border: none;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.06);
+	color: rgba(255, 255, 255, 0.75);
+	font-size: 1.25rem;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+.aetheris-ad__dismiss:hover {
+	background: rgba(255, 255, 255, 0.12);
+	color: #fff;
+}
+
+.aetheris-ad__inner {
+	display: flex;
+	align-items: center;
+	gap: 18px;
+	padding-top: 8px;
+}
+
+.aetheris-ad__media {
+	flex: 0 0 72px;
+	width: 72px;
+	height: 72px;
+	border-radius: 16px;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aetheris-ad__media img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.aetheris-ad__copy {
+	flex: 1;
+	min-width: 0;
+}
+
+.aetheris-ad__headline {
+	margin: 0 0 6px;
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: #fff;
+	line-height: 1.35;
+}
+
+.aetheris-ad__body {
+	margin: 0 0 12px;
+	font-size: 0.92rem;
+	line-height: 1.55;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.aetheris-ad__cta {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 18px;
+	border-radius: 999px;
+	background: linear-gradient(135deg, rgba(0, 210, 255, 0.35), rgba(112, 0, 255, 0.35));
+	border: 1px solid rgba(0, 210, 255, 0.45);
+	color: #fff !important;
+	font-size: 0.82rem;
+	font-weight: 600;
+	text-decoration: none !important;
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aetheris-ad__cta:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 10px 28px rgba(0, 210, 255, 0.2);
+}
+
+.aetheris-ad--banner {
+	margin-bottom: 24px;
+}
+
+.aetheris-ad--inline {
+	margin: 32px auto;
+}
+
+.aetheris-ad--strip {
+	position: fixed;
+	left: 50%;
+	bottom: 96px;
+	transform: translateX(-50%);
+	width: min(92%, 640px);
+	margin: 0;
+	z-index: 99980;
+	padding-top: 22px;
+}
+
+@media (max-width: 640px) {
+	.aetheris-ad__inner {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.aetheris-ad--strip {
+		bottom: 88px;
+	}
+}

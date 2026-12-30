@@ -306,5 +306,7 @@ function aetheris_cc_render_site_content_panel() {
 			</tr>
 		<?php endforeach; ?>
 	<?php aetheris_cc_card_close(); ?>
+
+	<?php do_action( 'aetheris_control_center_after_site' ); ?>
 	<?php
 }

@@ -58,7 +58,7 @@ class Aetheris_Demo_Import {
         update_option('aetheris_demo_imported', time());
 
         $this->log[] = 'Done. Visit your homepage and /portfolio/ archive.';
-        $this->log[] = 'Tip: Activate plugins Aetheris AI Core, Hyper-Brain (optional), and Aetheris Chatbot for AI + floating chat.';
+        $this->log[] = 'Tip: Activate Aetheris AI Core, Hyper-Brain (optional), Chatbot, and Advertise for AI, chat, and sponsored placements.';
         return $this->log;
     }
 

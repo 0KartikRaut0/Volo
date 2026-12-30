@@ -15,8 +15,14 @@ Author: AI Assistant
 }
 
 /* Core Layout */
+html {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
 body {
-    overflow-x: hidden;
+    overflow-x: clip;
+    max-width: 100%;
     background-color: #030014;
     color: white;
 }
@@ -323,8 +329,10 @@ body {
     position: fixed !important;
     top: 0;
     left: 0;
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
     height: 100vh;
+    height: 100dvh;
     background: radial-gradient(circle at 20% 30%, var(--nebula-1) 0%, transparent 50%), radial-gradient(circle at 80% 70%, var(--nebula-2) 0%, transparent 50%);
     filter: blur(100px);
     z-index: -1;
@@ -521,16 +529,64 @@ body {
     }
 }
 
+.aetheris-header-bar {
+	display: contents;
+}
+
 .aetheris-nav-toggle {
 	display: none;
 }
 
 .aetheris-header-nav {
-	display: contents;
+	width: 100%;
 }
 
 body.aetheris-nav-open {
 	overflow: hidden;
+}
+
+.home-cta-strip,
+.contact-map-teaser {
+	width: 100%;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+.home-cta-strip .home-cta-btn,
+.contact-map-teaser .home-cta-btn {
+	align-self: center;
+}
+
+@media (min-width: 901px) {
+	.aetheris-header {
+		display: flex !important;
+		flex-direction: row !important;
+		flex-wrap: nowrap !important;
+		align-items: center !important;
+		justify-content: space-between !important;
+		gap: 16px !important;
+	}
+
+	.aetheris-header-bar {
+		display: contents;
+	}
+
+	.aetheris-header-nav {
+		flex: 1 1 auto;
+		display: flex;
+		justify-content: flex-end;
+		min-width: 0;
+	}
+
+	.aetheris-header .aetheris-nav {
+		display: flex !important;
+		width: auto;
+		margin-top: 0;
+		padding-top: 0;
+		border-top: none;
+		max-height: none;
+		overflow: visible;
+	}
 }
 
 .card-accent {
@@ -702,6 +758,48 @@ body.aetheris-nav-open {
     height: 100%;
     border: 0;
     border-radius: 0;
+    pointer-events: auto;
+}
+
+.aetheris-video-embed--oembed iframe,
+.aetheris-video-embed--oembed .wp-block-embed__wrapper iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.aetheris-video-embed--oembed .wp-block-embed__wrapper {
+    position: absolute;
+    inset: 0;
+}
+
+.aetheris-video-embed--link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px 20px;
+    text-align: center;
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+}
+
+.aetheris-video-embed__hint {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    opacity: 0.85;
+}
+
+.card-video .aetheris-video-embed,
+.aetheris-social-widget--video .aetheris-video-embed {
+    pointer-events: auto;
+    touch-action: manipulation;
+    isolation: isolate;
+    z-index: 2;
 }
 
 .video-caption {
@@ -2026,6 +2124,12 @@ body.aetheris-nav-open {
     margin-bottom: 12px;
     font-size: 0.9rem;
     line-height: 1.4;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.social-video-placeholder:hover {
+    border-color: rgba(0, 210, 255, 0.35);
 }
 
 .social-video-play {

@@ -167,10 +167,21 @@ function aetheris_social_presence_html( $context = 'home' ) {
 			</div>
 			<?php if ( $youtube ) : ?>
 			<div class="card card-media card-span-8 aetheris-social-widget aetheris-social-widget--video">
-				<div class="social-video-placeholder glass">
-					<span class="social-video-play" aria-hidden="true">▶</span>
-					<span>YouTube — &ldquo;Ship log: mosaic home layouts&rdquo;</span>
-				</div>
+				<?php
+				$social_player = function_exists( 'aetheris_showreel_player_html' )
+					? aetheris_showreel_player_html( array( 'class' => 'home-demo-video aetheris-social-video' ) )
+					: '';
+				if ( $social_player ) {
+					echo $social_player; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+				} else {
+					?>
+					<a class="social-video-placeholder glass" href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">
+						<span class="social-video-play" aria-hidden="true">▶</span>
+						<span>YouTube — &ldquo;Ship log: mosaic home layouts&rdquo;</span>
+					</a>
+					<?php
+				}
+				?>
 				<p class="card-cta">
 					<a href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
 				</p>

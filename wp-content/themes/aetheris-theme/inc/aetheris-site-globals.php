@@ -161,8 +161,17 @@ function aetheris_showreel_embed_provider( $url ) {
  * @param string $url YouTube URL.
  */
 function aetheris_showreel_youtube_id( $url ) {
-	if ( preg_match( '#(?:youtube\.com/watch\?(?:.*&)?v=|youtube\.com/embed/|youtube\.com/shorts/|youtu\.be/)([a-zA-Z0-9_-]{11})#', $url, $m ) ) {
-		return $m[1];
+	$patterns = array(
+		'#youtube\.com/embed/([a-zA-Z0-9_-]{11})#i',
+		'#youtube\.com/shorts/([a-zA-Z0-9_-]{11})#i',
+		'#youtube\.com/live/([a-zA-Z0-9_-]{11})#i',
+		'#youtu\.be/([a-zA-Z0-9_-]{11})#i',
+		'#[?&]v=([a-zA-Z0-9_-]{11})#',
+	);
+	foreach ( $patterns as $pattern ) {
+		if ( preg_match( $pattern, $url, $m ) ) {
+			return $m[1];
+		}
 	}
 	return '';
 }
@@ -198,10 +207,14 @@ function aetheris_showreel_player_html( $args = array() ) {
 	if ( 'youtube' === $provider ) {
 		$video_id = aetheris_showreel_youtube_id( $url );
 		if ( ! $video_id ) {
-			return '';
+			$oembed = wp_oembed_get( $url );
+			if ( $oembed ) {
+				return '<div class="aetheris-video-embed aetheris-video-embed--oembed">' . $oembed . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- oEmbed HTML from core
+			}
+			return aetheris_showreel_external_watch_link( $url, $class );
 		}
-		$embed = 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) . '?rel=0&modestbranding=1';
-		return '<div class="aetheris-video-embed"><iframe class="' . $class . ' aetheris-video-embed__iframe" src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Showreel video', 'aetheris' ) . '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
+		$embed = 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) . '?rel=0&modestbranding=1&playsinline=1';
+		return aetheris_showreel_youtube_iframe_html( $embed, $class );
 	}
 
 	if ( 'vimeo' === $provider ) {
@@ -210,11 +223,76 @@ function aetheris_showreel_player_html( $args = array() ) {
 			return '';
 		}
 		$embed = 'https://player.vimeo.com/video/' . rawurlencode( $video_id );
-		return '<div class="aetheris-video-embed"><iframe class="' . $class . ' aetheris-video-embed__iframe" src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Showreel video', 'aetheris' ) . '" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
+		return aetheris_showreel_youtube_iframe_html( $embed, $class, __( 'Showreel video', 'aetheris' ), 'autoplay; fullscreen; picture-in-picture' );
 	}
 
 	$poster_attr = $args['poster'] ? ' poster="' . esc_url( $args['poster'] ) . '"' : '';
 	return '<video class="' . $class . '" controls playsinline preload="metadata"' . $poster_attr . '><source src="' . esc_url( $url ) . '" type="video/mp4"></video>';
+}
+
+/**
+ * Responsive iframe wrapper (YouTube / Vimeo).
+ *
+ * @param string $embed_url Full embed src URL.
+ * @param string $class     Extra classes for the iframe.
+ * @param string $title     Accessible title.
+ * @param string $allow     Feature policy allow list.
+ */
+function aetheris_showreel_youtube_iframe_html( $embed_url, $class, $title = '', $allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share' ) {
+	if ( '' === $title ) {
+		$title = __( 'Showreel video', 'aetheris' );
+	}
+	$class = esc_attr( $class );
+	return '<div class="aetheris-video-embed"><iframe class="' . $class . ' aetheris-video-embed__iframe" src="' . esc_url( $embed_url ) . '" title="' . esc_attr( $title ) . '" allow="' . esc_attr( $allow ) . '" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="eager"></iframe></div>';
+}
+
+/**
+ * When a link is YouTube but not a single video ID (e.g. channel URL).
+ *
+ * @param string $url   Watch or channel URL.
+ * @param string $class Unused; kept for signature parity.
+ */
+function aetheris_showreel_external_watch_link( $url, $class = '' ) {
+	unset( $class );
+	return '<div class="aetheris-video-embed aetheris-video-embed--link glass"><p class="aetheris-video-embed__hint">' . esc_html__( 'This link is not a single video. Open YouTube to watch, or paste a watch / youtu.be URL in Control Center.', 'aetheris' ) . '</p><a class="home-cta-btn" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open on YouTube →', 'aetheris' ) . '</a></div>';
+}
+
+/**
+ * Swap saved players in post content for the current showreel (Home, Software, etc.).
+ *
+ * @param string $content HTML content.
+ * @param string $player  Player markup from aetheris_showreel_player_html().
+ */
+function aetheris_replace_showreel_players_in_content( $content, $player ) {
+	if ( '' === $player || ! is_string( $content ) ) {
+		return $content;
+	}
+
+	$content = preg_replace(
+		'/<video[^>]*\bhome-demo-video\b[^>]*>.*?<\/video>/is',
+		$player,
+		$content
+	);
+
+	$content = preg_replace(
+		'/<div class="aetheris-video-embed[^"]*">\s*<iframe[^>]*>.*?<\/iframe>\s*<\/div>/is',
+		$player,
+		$content
+	);
+
+	$content = preg_replace(
+		'/<div class="aetheris-video-embed[^"]*">.*?<\/div>/is',
+		$player,
+		$content
+	);
+
+	$content = preg_replace(
+		'/<figure class="wp-block-video[^"]*">\s*<video[^>]*>.*?<\/video>\s*<\/figure>/is',
+		$player,
+		$content
+	);
+
+	return $content;
 }
 
 /**
@@ -295,7 +373,11 @@ add_shortcode( 'aetheris_showreel', 'aetheris_shortcode_showreel' );
  * @param string $content Post content.
  */
 function aetheris_filter_showreel_in_content( $content ) {
-	if ( strpos( $content, 'home-demo-video' ) === false && strpos( $content, 'aetheris-video-embed' ) === false ) {
+	$has_marker = strpos( $content, 'home-demo-video' ) !== false
+		|| strpos( $content, 'aetheris-video-embed' ) !== false
+		|| strpos( $content, 'home-showreel' ) !== false
+		|| strpos( $content, 'card-video' ) !== false;
+	if ( ! $has_marker ) {
 		return $content;
 	}
 
@@ -308,11 +390,7 @@ function aetheris_filter_showreel_in_content( $content ) {
 		return $content;
 	}
 
-	if ( preg_match( '/<div class="aetheris-video-embed">.*?<\/div>/is', $content ) ) {
-		return preg_replace( '/<div class="aetheris-video-embed">.*?<\/div>/is', $player, $content, 1 );
-	}
-
-	return preg_replace( '/<video class="home-demo-video"[^>]*>.*?<\/video>/is', $player, $content, 1 );
+	return aetheris_replace_showreel_players_in_content( $content, $player );
 }
 add_filter( 'the_content', 'aetheris_filter_showreel_in_content', 25 );
 
@@ -394,7 +472,7 @@ function aetheris_cc_render_site_content_panel() {
 			<th scope="row">Or video URL</th>
 			<td>
 				<input type="url" class="large-text" name="<?php echo esc_attr( $prefix ); ?>[showreel_url]" id="aetheris-globals-showreel-url" value="<?php echo esc_attr( $show_url ); ?>" placeholder="https://www.youtube.com/watch?v=… or direct .mp4 link" />
-				<p class="description">Paste a <strong>YouTube</strong> or <strong>Vimeo</strong> link, or a direct MP4 URL. Media Library picks fill this field with an MP4 link.</p>
+				<p class="description">Paste a <strong>watch</strong> or <strong>youtu.be</strong> link (not a channel URL), <strong>Vimeo</strong> video link, or a direct MP4. Media Library picks fill this field with an MP4 link.</p>
 			</td>
 		</tr>
 	<?php aetheris_cc_card_close(); ?>

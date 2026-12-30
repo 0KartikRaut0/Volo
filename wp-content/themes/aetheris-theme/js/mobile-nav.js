@@ -2,16 +2,18 @@
 	"use strict";
 
 	function initMobileNav() {
+		var header = document.querySelector(".aetheris-header");
 		var toggle = document.querySelector(".aetheris-nav-toggle");
 		var wrap = document.querySelector(".aetheris-header-nav");
 		var nav = document.getElementById("aetheris-primary-navigation");
-		if (!toggle || !wrap || !nav) {
+		if (!header || !toggle || !wrap || !nav) {
 			return;
 		}
 
 		var mq = window.matchMedia("(max-width: 900px)");
 
 		function setOpen(open) {
+			header.classList.toggle("is-nav-open", open);
 			wrap.classList.toggle("is-open", open);
 			toggle.setAttribute("aria-expanded", open ? "true" : "false");
 			document.body.classList.toggle("aetheris-nav-open", open);
@@ -25,8 +27,7 @@
 			if (!mq.matches) {
 				return;
 			}
-			var open = !wrap.classList.contains("is-open");
-			setOpen(open);
+			setOpen(!header.classList.contains("is-nav-open"));
 		});
 
 		nav.addEventListener("click", function (e) {
@@ -49,12 +50,6 @@
 		});
 
 		mq.addEventListener("change", function () {
-			if (!mq.matches) {
-				close();
-			}
-		});
-
-		window.addEventListener("resize", function () {
 			if (!mq.matches) {
 				close();
 			}

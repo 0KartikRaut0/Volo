@@ -111,7 +111,11 @@ function aetheris_setup() {
 }
 add_action('after_setup_theme', 'aetheris_setup');
 
-function aetheris_wrap_primary_nav( $html ) {
+function aetheris_menu_toggle_markup() {
+	return '<button type="button" class="aetheris-nav-toggle" aria-expanded="false" aria-controls="aetheris-primary-navigation" aria-label="' . esc_attr__( 'Menu', 'aetheris' ) . '"><span class="aetheris-nav-toggle-icon" aria-hidden="true"></span></button>';
+}
+
+function aetheris_prepare_primary_nav_html( $html ) {
 	if ( ! is_string( $html ) || strpos( $html, 'aetheris-nav' ) === false ) {
 		return $html;
 	}
@@ -125,19 +129,17 @@ function aetheris_wrap_primary_nav( $html ) {
 		);
 	}
 
-	$toggle = '<button type="button" class="aetheris-nav-toggle" aria-expanded="false" aria-controls="aetheris-primary-navigation" aria-label="' . esc_attr__( 'Menu', 'aetheris' ) . '"><span class="aetheris-nav-toggle-icon" aria-hidden="true"></span></button>';
-
-	return '<div class="aetheris-header-nav">' . $toggle . $html . '</div>';
+	return $html;
 }
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.0');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.2');
     wp_enqueue_style(
         'aetheris-mobile',
         get_template_directory_uri() . '/css/mobile.css',
         array( 'aetheris-style' ),
-        '1.0.0'
+        '1.2.0'
     );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
@@ -148,7 +150,7 @@ function aetheris_scripts() {
         'aetheris-mobile-nav',
         get_template_directory_uri() . '/js/mobile-nav.js',
         array(),
-        '1.0.0',
+        '1.1.0',
         true
     );
     
@@ -163,28 +165,41 @@ add_action('wp_enqueue_scripts', 'aetheris_scripts');
 /**
  * Reliable header menu (classic menu created by demo importer).
  */
+function aetheris_get_primary_nav_html() {
+	$args = array(
+		'theme_location'  => 'aetheris-primary',
+		'container'       => 'nav',
+		'container_class' => 'aetheris-nav',
+		'menu_class'      => 'aetheris-nav-list',
+		'depth'           => 2,
+		'echo'            => false,
+		'fallback_cb'     => 'aetheris_menu_fallback',
+	);
+
+	$menu_id = (int) get_option( 'aetheris_primary_menu_id', 0 );
+	if ( $menu_id ) {
+		$args['menu'] = $menu_id;
+		unset( $args['theme_location'] );
+	}
+
+	$html = wp_nav_menu( $args );
+	if ( ! $html ) {
+		$html = aetheris_menu_fallback();
+	}
+
+	return aetheris_prepare_primary_nav_html( $html );
+}
+
+function aetheris_menu_toggle_shortcode() {
+	return aetheris_menu_toggle_markup();
+}
+
+function aetheris_menu_nav_shortcode() {
+	return '<div class="aetheris-header-nav">' . aetheris_get_primary_nav_html() . '</div>';
+}
+
 function aetheris_menu_shortcode() {
-    $args = array(
-        'theme_location'  => 'aetheris-primary',
-        'container'       => 'nav',
-        'container_class' => 'aetheris-nav',
-        'menu_class'      => 'aetheris-nav-list',
-        'depth'           => 2,
-        'echo'            => false,
-        'fallback_cb'     => 'aetheris_menu_fallback',
-    );
-
-    $menu_id = (int) get_option( 'aetheris_primary_menu_id', 0 );
-    if ( $menu_id ) {
-        $args['menu'] = $menu_id;
-        unset( $args['theme_location'] );
-    }
-
-    $html = wp_nav_menu( $args );
-    if ( $html ) {
-        return aetheris_wrap_primary_nav( $html );
-    }
-    return aetheris_wrap_primary_nav( aetheris_menu_fallback() );
+	return aetheris_menu_toggle_markup() . '<div class="aetheris-header-nav">' . aetheris_get_primary_nav_html() . '</div>';
 }
 
 function aetheris_menu_fallback() {
@@ -204,6 +219,8 @@ function aetheris_menu_fallback() {
     return $out;
 }
 add_shortcode( 'aetheris_menu', 'aetheris_menu_shortcode' );
+add_shortcode( 'aetheris_menu_toggle', 'aetheris_menu_toggle_shortcode' );
+add_shortcode( 'aetheris_menu_nav', 'aetheris_menu_nav_shortcode' );
 
 /**
  * Site footer — copyright + legal links.

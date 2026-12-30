@@ -32,6 +32,7 @@
 			}
 			toggle.setAttribute("aria-expanded", open ? "true" : "false");
 			document.body.classList.toggle("aetheris-nav-open", open);
+			document.dispatchEvent(new CustomEvent("aetheris-nav-toggle"));
 		}
 
 		function close() {

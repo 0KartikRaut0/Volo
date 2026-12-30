@@ -134,12 +134,12 @@ function aetheris_prepare_primary_nav_html( $html ) {
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.5');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.6');
     wp_enqueue_style(
         'aetheris-mobile',
         get_template_directory_uri() . '/css/mobile.css',
         array( 'aetheris-style' ),
-        '1.5.0'
+        '1.6.0'
     );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
@@ -150,7 +150,7 @@ function aetheris_scripts() {
         'aetheris-mobile-nav',
         get_template_directory_uri() . '/js/mobile-nav.js',
         array(),
-        '1.3.0',
+        '1.3.1',
         true
     );
     
@@ -161,6 +161,51 @@ function aetheris_scripts() {
     ));
 }
 add_action('wp_enqueue_scripts', 'aetheris_scripts');
+
+/**
+ * Match main content offset to real fixed header height (wordmark + tagline on mobile).
+ */
+function aetheris_header_clear_sync_script() {
+	if ( is_admin() ) {
+		return;
+	}
+	?>
+	<script>
+	(function () {
+		"use strict";
+		function syncHeaderClear() {
+			var header = document.querySelector(".aetheris-header");
+			if (!header) {
+				return;
+			}
+			var mq = window.matchMedia("(max-width: 900px)");
+			if (!mq.matches) {
+				document.documentElement.style.removeProperty("--aetheris-header-clear");
+				return;
+			}
+			var top = parseFloat(window.getComputedStyle(header).top) || 0;
+			var gap = 6;
+			var clear = Math.ceil(top + header.getBoundingClientRect().height + gap);
+			document.documentElement.style.setProperty("--aetheris-header-clear", clear + "px");
+		}
+		function boot() {
+			syncHeaderClear();
+			window.setTimeout(syncHeaderClear, 150);
+			window.setTimeout(syncHeaderClear, 500);
+		}
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", boot);
+		} else {
+			boot();
+		}
+		window.addEventListener("resize", syncHeaderClear);
+		window.addEventListener("load", syncHeaderClear);
+		document.addEventListener("aetheris-nav-toggle", syncHeaderClear);
+	})();
+	</script>
+	<?php
+}
+add_action( 'wp_footer', 'aetheris_header_clear_sync_script', 20 );
 
 /**
  * Reliable header menu (classic menu created by demo importer).

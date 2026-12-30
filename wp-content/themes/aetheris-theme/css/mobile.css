@@ -4,11 +4,8 @@
 
 @media (max-width: 900px) {
 	:root {
-		--aetheris-header-clear: 48px;
-	}
-
-	.aetheris-main {
-		padding-top: calc(10px + var(--aetheris-header-clear)) !important;
+		/* Updated at runtime from measured header height (see aetheris_header_clear_sync). */
+		--aetheris-header-clear: 56px;
 	}
 
 	html {
@@ -29,6 +26,7 @@
 	}
 
 	.aetheris-main {
+		padding-top: calc(6px + var(--aetheris-header-clear)) !important;
 		padding-left: 14px;
 		padding-right: 14px;
 		padding-bottom: 8px !important;
@@ -66,8 +64,8 @@
 		width: auto !important;
 		max-width: none !important;
 		transform: none !important;
-		padding: 5px 10px 5px 12px !important;
-		border-radius: 16px !important;
+		padding: 6px 10px 6px 12px !important;
+		border-radius: 14px !important;
 		min-height: 0 !important;
 		display: flex !important;
 		flex-direction: column !important;
@@ -112,12 +110,50 @@
 		gap: 8px;
 		width: 100%;
 		min-width: 0;
-		min-height: 38px;
+		min-height: 0;
+	}
+
+	.aetheris-header .aetheris-brand {
+		flex-direction: row;
+		align-items: center;
+		max-width: calc(100% - 44px);
+		gap: 0 !important;
+		padding: 0;
+	}
+
+	.aetheris-header .aetheris-brand-text {
+		gap: 1px !important;
+		min-width: 0;
+	}
+
+	.aetheris-header .aetheris-brand-text--tag-beside_wordmark,
+	.aetheris-header .aetheris-brand-text--tag-left_of_wordmark {
+		flex-direction: column !important;
+		align-items: flex-start !important;
+		gap: 1px !important;
+	}
+
+	.aetheris-header .aetheris-brand-wordmark,
+	.aetheris-header .aetheris-brand .wp-block-site-title {
+		font-size: clamp(0.78rem, 3.4vw, 0.92rem) !important;
+		line-height: 1.15 !important;
+		letter-spacing: 0.08em;
+		white-space: nowrap;
+		margin: 0 !important;
 	}
 
 	.aetheris-header .aetheris-brand-tagline,
-	.aetheris-header .wp-block-site-tagline {
-		display: none !important;
+	.aetheris-header .aetheris-brand .wp-block-site-tagline {
+		display: -webkit-box !important;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		font-size: 0.58rem !important;
+		line-height: 1.2 !important;
+		opacity: 0.72;
+		margin: 0 !important;
+		max-width: 100%;
+		white-space: normal;
 	}
 
 	/* Legacy headers: brand + menu shortcode without header-bar wrapper */
@@ -145,46 +181,6 @@
 	.aetheris-header:not(:has(.aetheris-header-bar)) > .wp-block-shortcode:has(.aetheris-nav-toggle) {
 		grid-column: 1 / -1;
 		grid-row: 2;
-	}
-
-	.aetheris-brand {
-		flex: 1 1 auto;
-		min-width: 0;
-		max-width: calc(100% - 48px);
-		gap: 0 !important;
-		padding: 0;
-	}
-
-	.aetheris-brand-text {
-		gap: 2px !important;
-	}
-
-	.aetheris-brand-wordmark,
-	.aetheris-brand .wp-block-site-title {
-		line-height: 1.1 !important;
-		margin: 0 !important;
-	}
-
-	.aetheris-brand-tagline,
-	.aetheris-brand .wp-block-site-tagline {
-		line-height: 1.25 !important;
-		margin: 0 !important;
-	}
-
-	.aetheris-brand-wordmark,
-	.aetheris-brand .wp-block-site-title {
-		font-size: clamp(0.82rem, 3.8vw, 1rem);
-		white-space: normal;
-		line-height: 1.2;
-	}
-
-	.aetheris-brand-tagline,
-	.aetheris-brand .wp-block-site-tagline {
-		font-size: 0.62rem;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
 	}
 
 	.aetheris-nav-toggle {

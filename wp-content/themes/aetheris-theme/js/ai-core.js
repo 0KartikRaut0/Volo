@@ -59,7 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 1. Initial Animations
-    gsap.from('.home-prompt-row, .home-mosaic > .card', { duration: 1.2, y: 30, stagger: 0.08, ease: 'power3.out' });
+    gsap.from('.home-prompt-row, .home-mosaic > .card', {
+        duration: 1.2,
+        y: 30,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform',
+    });
     if (nebula) {
         gsap.to(nebula, { duration: 40, scale: 1.2, rotate: 10, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     }

@@ -4,7 +4,7 @@
 
 @media (max-width: 900px) {
 	:root {
-		--aetheris-header-clear: 58px;
+		--aetheris-header-clear: 52px;
 	}
 
 	html {
@@ -27,9 +27,19 @@
 	.aetheris-main {
 		padding-left: 14px;
 		padding-right: 14px;
-		padding-bottom: 24px;
+		padding-bottom: 8px !important;
 		width: 100%;
 		overflow-x: clip;
+	}
+
+	.aetheris-main > .wp-block-group,
+	.aetheris-main .wp-block-post-content > * {
+		margin-block-start: 0;
+	}
+
+	.wp-block-group.aetheris-footer,
+	footer.aetheris-footer {
+		margin-block-start: 0 !important;
 	}
 
 	.aetheris-nebula {
@@ -46,20 +56,31 @@
 
 	/* Header */
 	.aetheris-header {
-		top: 10px;
-		left: 10px;
-		right: 10px;
+		top: 8px;
+		left: 8px;
+		right: 8px;
 		width: auto !important;
 		max-width: none !important;
 		transform: none !important;
-		padding: 6px 12px !important;
-		border-radius: 18px !important;
+		padding: 4px 10px 4px 12px !important;
+		border-radius: 16px !important;
 		display: flex !important;
 		flex-direction: column !important;
 		flex-wrap: nowrap !important;
 		align-items: stretch !important;
 		gap: 0 !important;
 		box-sizing: border-box;
+	}
+
+	.aetheris-header.wp-block-group {
+		margin-block-start: 0 !important;
+	}
+
+	.aetheris-header > .wp-block-shortcode {
+		margin: 0 !important;
+		padding: 0 !important;
+		display: block;
+		width: 100%;
 	}
 
 	.aetheris-header.is-layout-flex,
@@ -77,17 +98,45 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 10px;
+		gap: 8px;
 		width: 100%;
 		min-width: 0;
+		min-height: 44px;
+	}
+
+	/* Legacy headers: brand + menu shortcode without header-bar wrapper */
+	.aetheris-header:not(:has(.aetheris-header-bar)) {
+		display: grid !important;
+		grid-template-columns: 1fr auto;
+		grid-template-rows: auto auto;
+		column-gap: 8px;
+		row-gap: 0;
+		align-items: center;
+	}
+
+	.aetheris-header:not(:has(.aetheris-header-bar)) .aetheris-brand {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.aetheris-header:not(:has(.aetheris-header-bar)) .aetheris-nav-toggle {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: end;
+	}
+
+	.aetheris-header:not(:has(.aetheris-header-bar)) .aetheris-header-nav,
+	.aetheris-header:not(:has(.aetheris-header-bar)) > .wp-block-shortcode:has(.aetheris-nav-toggle) {
+		grid-column: 1 / -1;
+		grid-row: 2;
 	}
 
 	.aetheris-brand {
 		flex: 1 1 auto;
 		min-width: 0;
-		max-width: calc(100% - 52px);
-		gap: 2px !important;
-		padding: 2px 0;
+		max-width: calc(100% - 48px);
+		gap: 0 !important;
+		padding: 0;
 	}
 
 	.aetheris-brand-text {
@@ -127,8 +176,8 @@
 		display: inline-flex !important;
 		align-items: center;
 		justify-content: center;
-		width: 44px;
-		height: 44px;
+		width: 40px;
+		height: 40px;
 		margin: 0;
 		padding: 0;
 		border: 1px solid rgba(0, 210, 255, 0.35);
@@ -281,33 +330,44 @@
 		max-width: 100%;
 	}
 
+	.home-page-tail {
+		gap: 10px !important;
+		margin-bottom: 8px !important;
+	}
+
 	#home-social,
 	.aetheris-social-section {
-		margin-bottom: 16px !important;
+		margin-bottom: 0 !important;
 		padding-bottom: 0;
 	}
 
 	.aetheris-social-mosaic {
+		display: flex !important;
+		flex-direction: column !important;
+		gap: 10px !important;
 		margin-bottom: 0 !important;
 	}
 
-	.aetheris-social-widget--video {
-		margin-bottom: 0 !important;
-	}
-
-	.aetheris-social-widget--video .card-cta--stack {
-		gap: 10px;
-		margin-top: 8px;
-	}
-
-	.aetheris-social-widget--video .card-cta--stack a {
-		display: inline-block;
-		width: auto;
+	.aetheris-social-mosaic > .card {
+		transform: none !important;
+		position: relative !important;
+		width: 100%;
 		max-width: 100%;
-		padding: 0;
-		background: none;
-		border-radius: 0;
-		text-align: left;
+		grid-column: auto !important;
+	}
+
+	.aetheris-social-mosaic .card-stat {
+		border-radius: 20px !important;
+	}
+
+	.aetheris-social-youtube-cta {
+		flex-direction: column;
+		align-items: flex-start !important;
+		gap: 4px !important;
+	}
+
+	.aetheris-social-youtube-cta .card-cta-sep {
+		display: none;
 	}
 
 	.home-logo-wall {
@@ -316,8 +376,8 @@
 
 	.home-cta-block,
 	#home-contact-cta {
-		margin-top: 8px !important;
-		margin-bottom: 8px !important;
+		margin-top: 0 !important;
+		margin-bottom: 0 !important;
 		clear: both;
 		position: relative;
 		z-index: 1;
@@ -459,8 +519,8 @@
 	}
 
 	.aetheris-footer {
-		margin-top: 4px !important;
-		margin-bottom: 12px !important;
+		margin-top: 0 !important;
+		margin-bottom: 10px !important;
 		padding: 0 10px;
 		width: 100%;
 	}

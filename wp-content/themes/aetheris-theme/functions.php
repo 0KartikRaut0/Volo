@@ -134,23 +134,23 @@ function aetheris_prepare_primary_nav_html( $html ) {
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.3');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.4');
     wp_enqueue_style(
         'aetheris-mobile',
         get_template_directory_uri() . '/css/mobile.css',
         array( 'aetheris-style' ),
-        '1.3.0'
+        '1.4.0'
     );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
     
-    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.5.2', true);
+    wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.5.3', true);
     wp_enqueue_script(
         'aetheris-mobile-nav',
         get_template_directory_uri() . '/js/mobile-nav.js',
         array(),
-        '1.1.0',
+        '1.2.0',
         true
     );
     
@@ -190,6 +190,11 @@ function aetheris_get_primary_nav_html() {
 	return aetheris_prepare_primary_nav_html( $html );
 }
 
+function aetheris_header_bar_shortcode() {
+	$brand = function_exists( 'aetheris_brand_shortcode' ) ? aetheris_brand_shortcode() : '';
+	return '<div class="aetheris-header-bar">' . $brand . aetheris_menu_toggle_markup() . '</div>';
+}
+
 function aetheris_menu_toggle_shortcode() {
 	return aetheris_menu_toggle_markup();
 }
@@ -218,6 +223,7 @@ function aetheris_menu_fallback() {
     $out .= '</ul></nav>';
     return $out;
 }
+add_shortcode( 'aetheris_header_bar', 'aetheris_header_bar_shortcode' );
 add_shortcode( 'aetheris_menu', 'aetheris_menu_shortcode' );
 add_shortcode( 'aetheris_menu_toggle', 'aetheris_menu_toggle_shortcode' );
 add_shortcode( 'aetheris_menu_nav', 'aetheris_menu_nav_shortcode' );

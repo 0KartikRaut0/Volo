@@ -289,6 +289,7 @@ function aetheris_home_sections_html() {
         <span class="logo-cell glass">Nexus</span><span class="logo-cell glass">Orbit Health</span><span class="logo-cell glass">RetailNext</span><span class="logo-cell glass">Pulse HQ</span><span class="logo-cell glass">Ledgerly</span>
     </div>
 
+    <div class="home-page-tail">
     <?php
     if ( function_exists( 'aetheris_social_presence_html' ) ) {
         echo aetheris_social_presence_html( 'home' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -302,6 +303,7 @@ function aetheris_home_sections_html() {
             <a class="home-cta-btn" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact →</a>
         </div>
     </section>
+    </div>
     <?php
     return ob_get_clean();
 }
@@ -327,3 +329,49 @@ function aetheris_get_home_page_block_content() {
     <!-- wp:html -->' . $sections . '<!-- /wp:html -->
 </main><!-- /wp:group -->';
 }
+
+/**
+ * Group social + bottom CTA so spacing stays predictable on saved home pages.
+ *
+ * @param string $content Post content.
+ */
+function aetheris_filter_home_page_tail( $content ) {
+	if ( ! is_string( $content ) || strpos( $content, 'home-contact-cta' ) === false ) {
+		return $content;
+	}
+	if ( strpos( $content, 'home-page-tail' ) !== false ) {
+		return $content;
+	}
+
+	$wrapped = preg_replace(
+		'/(<section[^>]*\bid=["\']home-social["\'][^>]*>)/i',
+		'<div class="home-page-tail">$1',
+		$content,
+		1
+	);
+	if ( null === $wrapped || $wrapped === $content ) {
+		return $content;
+	}
+
+	$wrapped = preg_replace(
+		'/(<section[^>]*\bid=["\']home-contact-cta["\'][^>]*>[\s\S]*?<\/section>)/i',
+		'$1</div>',
+		$wrapped,
+		1
+	);
+
+	return null !== $wrapped ? $wrapped : $content;
+}
+add_filter( 'the_content', 'aetheris_filter_home_page_tail', 24 );
+
+/**
+ * @param string $block_content HTML block output.
+ * @param array  $block         Block.
+ */
+function aetheris_render_block_home_page_tail( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/html' ) {
+		return $block_content;
+	}
+	return aetheris_filter_home_page_tail( $block_content );
+}
+add_filter( 'render_block', 'aetheris_render_block_home_page_tail', 11, 2 );

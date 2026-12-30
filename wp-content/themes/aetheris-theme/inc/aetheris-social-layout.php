@@ -139,6 +139,13 @@ function aetheris_social_presence_html( $context = 'home' ) {
 				<h3>Stay in the loop</h3>
 				<p>We post sprint recaps, WordPress performance tips, and AI integration patterns — no spam, no vanity metrics chase.</p>
 				<?php echo $icons; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php if ( $youtube ) : ?>
+				<p class="card-cta aetheris-social-youtube-cta">
+					<a href="#home-showreel">Watch showreel</a>
+					<span class="card-cta-sep" aria-hidden="true">·</span>
+					<a href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
+				</p>
+				<?php endif; ?>
 			</div>
 			<?php if ( $linkedin ) : ?>
 			<div class="card card-minimal card-span-4 aetheris-social-widget">
@@ -165,17 +172,6 @@ function aetheris_social_presence_html( $context = 'home' ) {
 				<p class="stat-glow-small"><?php echo (int) $count; ?></p>
 				<p>Channels · edit URLs in <strong>Aetheris Control → Site content &amp; links</strong></p>
 			</div>
-			<?php if ( $youtube ) : ?>
-			<div class="card card-outline card-span-8 aetheris-social-widget aetheris-social-widget--video">
-				<p class="social-widget-kicker">YouTube</p>
-				<p class="social-widget-quote">&ldquo;Ship log: mosaic home layouts&rdquo;</p>
-				<p class="social-widget-meta">Watch the showreel above, then subscribe for more.</p>
-				<p class="card-cta card-cta--stack">
-					<a href="#home-showreel">Watch showreel ↑</a>
-					<a href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
-				</p>
-			</div>
-			<?php endif; ?>
 		</div>
 	</section>
 	<?php
@@ -191,6 +187,12 @@ function aetheris_filter_social_in_content( $content ) {
 	if ( strpos( $content, 'aetheris-social' ) === false || ! function_exists( 'aetheris_social_presence_html' ) ) {
 		return $content;
 	}
+
+	$content = preg_replace(
+		'/<div class="card[^>]*\baetheris-social-widget--video\b[^>]*>[\s\S]*?<\/div>\s*/i',
+		'',
+		$content
+	);
 
 	if ( preg_match( '/<section[^>]*\bid=["\']home-social["\'][^>]*>.*?<\/section>/is', $content ) ) {
 		$fresh = aetheris_social_presence_html( 'home' );

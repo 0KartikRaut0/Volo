@@ -530,7 +530,12 @@ body {
 }
 
 .aetheris-header-bar {
-	display: contents;
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-width: 0;
 }
 
 .aetheris-nav-toggle {
@@ -568,7 +573,11 @@ body.aetheris-nav-open {
 	}
 
 	.aetheris-header-bar {
-		display: contents;
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		justify-content: space-between;
+		min-width: 0;
 	}
 
 	.aetheris-header-nav {
@@ -707,6 +716,36 @@ body.aetheris-nav-open {
     width: 100%;
     max-width: 1100px;
     margin-bottom: 36px;
+}
+
+.home-page-tail {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.home-page-tail .home-section,
+.home-page-tail #home-social {
+    margin-bottom: 0;
+}
+
+.home-page-tail #home-contact-cta {
+    margin-top: 0;
+}
+
+.aetheris-social-youtube-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 14px !important;
+}
+
+.card-cta-sep {
+    opacity: 0.45;
 }
 
 .home-section-title {

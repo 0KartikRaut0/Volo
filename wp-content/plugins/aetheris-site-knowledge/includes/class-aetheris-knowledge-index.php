@@ -116,6 +116,25 @@ class Aetheris_Knowledge_Index {
 		return substr( $text, 0, $max - 1 ) . '…';
 	}
 
+	public static function schedule_rebuild_if_missing() {
+		$store = self::get_stored();
+		if ( ! empty( $store['items'] ) ) {
+			return;
+		}
+		if ( get_transient( 'aetheris_knowledge_rebuild_lock' ) ) {
+			return;
+		}
+		set_transient( 'aetheris_knowledge_rebuild_lock', '1', 30 );
+		add_action(
+			'shutdown',
+			function () {
+				self::rebuild();
+				delete_transient( 'aetheris_knowledge_rebuild_lock' );
+			},
+			5
+		);
+	}
+
 	public static function maybe_rebuild_on_save( $post_id, $post ) {
 		if ( wp_is_post_revision( $post_id ) || ! $post instanceof WP_Post ) {
 			return;

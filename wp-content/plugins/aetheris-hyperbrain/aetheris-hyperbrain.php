@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Aetheris AI Hyper-Brain
- * Description: Advanced Gemini 1.5 LLM integration, linked to Aetheris Control Center.
- * Version: 2.1.0
+ * Description: Advanced Gemini LLM integration, linked to Aetheris Control Center.
+ * Version: 2.2.0
  * Author: AI Assistant
  */
 
@@ -29,8 +29,6 @@ class Aetheris_AI_HyperBrain {
             $context = aetheris_ai_get_knowledge_context($query);
         }
 
-        $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $key;
-
         $context_block = $context
             ? "SITE CONTEXT (only use facts from here):\n" . $context . "\n\n"
             : '';
@@ -52,36 +50,52 @@ Respond ONLY with valid JSON (no markdown):
 Use navigate only when the user wants to go somewhere; use none for informational answers.";
 
         $body = json_encode(['contents' => [['parts' => [['text' => $prompt]]]]]);
-        $api_res = wp_remote_post($url, [
-            'headers' => ['Content-Type' => 'application/json'],
-            'body' => $body,
-            'timeout' => 20
-        ]);
+        $models = array('gemini-2.0-flash', 'gemini-1.5-flash-latest', 'gemini-1.5-flash');
 
-        if (is_wp_error($api_res)) {
-            return $response;
+        foreach ($models as $model) {
+            $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent?key=' . rawurlencode($key);
+            $api_res = wp_remote_post($url, [
+                'headers' => ['Content-Type' => 'application/json'],
+                'body' => $body,
+                'timeout' => 12
+            ]);
+
+            if (is_wp_error($api_res)) {
+                continue;
+            }
+
+            $code = (int) wp_remote_retrieve_response_code($api_res);
+            if ($code < 200 || $code >= 300) {
+                continue;
+            }
+
+            $data = json_decode(wp_remote_retrieve_body($api_res), true);
+            $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+            if ($text === '') {
+                continue;
+            }
+
+            $clean = trim(str_replace(['```json', '```'], '', $text));
+            $result = json_decode($clean, true);
+
+            if (!is_array($result) || empty($result['answer'])) {
+                continue;
+            }
+
+            if (empty($result['action'])) {
+                $result['action'] = 'none';
+            }
+            if ($result['action'] === 'navigate' && empty($result['url'])) {
+                $result['action'] = 'none';
+            }
+            if ($result['action'] === 'scroll_to' && empty($result['target'])) {
+                $result['action'] = 'none';
+            }
+
+            return $result;
         }
 
-        $data = json_decode(wp_remote_retrieve_body($api_res), true);
-        $text = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        $clean = trim(str_replace(['```json', '```'], '', $text));
-        $result = json_decode($clean, true);
-
-        if (!is_array($result) || empty($result['answer'])) {
-            return $response;
-        }
-
-        if (empty($result['action'])) {
-            $result['action'] = 'none';
-        }
-        if ($result['action'] === 'navigate' && empty($result['url'])) {
-            $result['action'] = 'none';
-        }
-        if ($result['action'] === 'scroll_to' && empty($result['target'])) {
-            $result['action'] = 'none';
-        }
-
-        return $result;
+        return $response;
     }
 }
 

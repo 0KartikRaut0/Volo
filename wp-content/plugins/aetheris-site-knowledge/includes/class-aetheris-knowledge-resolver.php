@@ -64,10 +64,11 @@ class Aetheris_Knowledge_Resolver {
 		$store = Aetheris_Knowledge_Index::get_stored();
 		$items = $store['items'];
 		if ( empty( $items ) ) {
-			Aetheris_Knowledge_Index::rebuild();
-			$items = Aetheris_Knowledge_Index::get_stored()['items'];
-		}
-		if ( empty( $items ) ) {
+			Aetheris_Knowledge_Index::schedule_rebuild_if_missing();
+			$quick = self::quick_page_intent( $query );
+			if ( $quick ) {
+				return $quick;
+			}
 			return null;
 		}
 
@@ -314,6 +315,69 @@ class Aetheris_Knowledge_Resolver {
 	/**
 	 * Softer default when nothing else matched.
 	 */
+	/**
+	 * Fast keyword → page routing without waiting for the full index.
+	 *
+	 * @param string $query Query.
+	 * @return array<string, mixed>|null
+	 */
+	public static function quick_page_intent( $query ) {
+		$q         = strtolower( trim( $query ) );
+		$wants_nav = (bool) preg_match(
+			'/\b(go to|open|show me|take me|visit|navigate|book|call|contact|hire)\b/i',
+			$query
+		);
+		$routes    = array(
+			array( 'keys' => array( 'pricing', 'price', 'cost', 'fee', 'budget' ), 'slug' => 'pricing', 'color' => '#00d2ff' ),
+			array( 'keys' => array( 'service', 'solution' ), 'slug' => 'services', 'color' => '#9d50bb' ),
+			array( 'keys' => array( 'software', 'app', 'product' ), 'slug' => 'software', 'color' => '#00d2ff' ),
+			array( 'keys' => array( 'about', 'who are', 'team', 'mission' ), 'slug' => 'about', 'color' => '#00d2ff' ),
+			array( 'keys' => array( 'contact', 'email', 'hire', 'talk', 'book', 'call' ), 'slug' => 'contact', 'color' => '#00d2ff' ),
+			array( 'keys' => array( 'portfolio' ), 'slug' => 'portfolio', 'color' => '#9d50bb' ),
+			array( 'keys' => array( 'work', 'client', 'case study', 'testimonial' ), 'slug' => 'work', 'color' => '#9d50bb' ),
+		);
+		foreach ( $routes as $route ) {
+			$hit = false;
+			foreach ( $route['keys'] as $key ) {
+				if ( strpos( $q, $key ) !== false ) {
+					$hit = true;
+					break;
+				}
+			}
+			if ( ! $hit ) {
+				continue;
+			}
+			$url = self::url_for_slug( $route['slug'] );
+			$res = array(
+				'answer'    => $wants_nav
+					? sprintf( 'Opening %s…', ucfirst( $route['slug'] ) )
+					: sprintf( 'You can read about %s on our site — here is a quick link.', $route['slug'] ),
+				'reasoning' => array( 'Quick route match (index building).', 'Slug: ' . $route['slug'] ),
+				'action'    => $wants_nav ? 'navigate' : 'none',
+				'color'     => $route['color'],
+			);
+			if ( $wants_nav ) {
+				$res['url'] = $url;
+			}
+			return $res;
+		}
+		return null;
+	}
+
+	/**
+	 * @param string $slug Page slug.
+	 */
+	private static function url_for_slug( $slug ) {
+		$page = get_page_by_path( $slug );
+		if ( $page ) {
+			$link = get_permalink( $page );
+			if ( $link ) {
+				return $link;
+			}
+		}
+		return home_url( '/' . trim( $slug, '/' ) . '/' );
+	}
+
 	public static function help_fallback() {
 		$store = Aetheris_Knowledge_Index::get_stored();
 		$hints = array();

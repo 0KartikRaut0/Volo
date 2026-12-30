@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Chatbot
  * Description: Floating site chat — uses the same AI brain as the command bar (Aetheris Core + optional Gemini).
- * Version: 1.0.1
+ * Version: 1.0.2
  * Author: AI Assistant
  * Requires Plugins: aetheris-core
  */
@@ -86,13 +86,13 @@ class Aetheris_Chatbot {
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.css', __FILE__ ),
 			array(),
-			'1.0.1'
+			'1.0.2'
 		);
 		wp_enqueue_script(
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.js', __FILE__ ),
 			array(),
-			'1.0.1',
+			'1.0.2',
 			true
 		);
 		wp_localize_script(

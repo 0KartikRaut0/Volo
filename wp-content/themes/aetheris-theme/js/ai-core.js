@@ -90,7 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (aiInput) aiInput.value = 'THINKING...';
         addLog(`Analyzing intent: "${query}"`);
         
-        gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 60px rgba(157, 80, 187, 0.4)', duration: 0.4 });
+        if (aiBar) {
+            gsap.to(aiBar, { borderColor: '#9d50bb', boxShadow: '0 0 60px rgba(157, 80, 187, 0.4)', duration: 0.4 });
+        }
 
         try {
             const response = await fetch(aetherisVars.restUrl + '/query', {
@@ -100,8 +102,17 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const data = await response.json();
+
+            if (!response.ok || data.code || !data.answer) {
+                const msg = (data.message && typeof data.message === 'string')
+                    ? data.message
+                    : 'Could not get an answer. Try pricing, services, or contact.';
+                if (aiInput) aiInput.value = msg;
+                addLog('Query failed or empty response.');
+                return;
+            }
             
-            if (data.reasoning) {
+            if (data.reasoning && Array.isArray(data.reasoning)) {
                 data.reasoning.forEach((reason, index) => {
                     setTimeout(() => addLog(reason), index * 300);
                 });
@@ -109,22 +120,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (aiInput) {
                 aiInput.value = '';
+                const answer = String(data.answer);
                 let i = 0;
                 const typeText = () => {
-                    if (i < data.answer.length) {
-                        aiInput.value += data.answer.charAt(i);
+                    if (i < answer.length) {
+                        aiInput.value += answer.charAt(i);
                         i++;
                         setTimeout(typeText, 15);
                     }
                 };
-                setTimeout(typeText, data.reasoning ? data.reasoning.length * 300 : 0);
+                setTimeout(typeText, data.reasoning && data.reasoning.length ? data.reasoning.length * 300 : 0);
             }
 
             // COLOR TRANSITION (Respects Feature Flag)
             if (data.color && control.colorShiftEnabled) {
                 const colors = getNebulaColors(data.color);
                 gsap.to(root, { '--nebula-1': colors.c1, '--nebula-2': colors.c2, duration: 2, ease: 'power2.out' });
-                gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}88`, duration: 0.8 });
+                if (aiBar) {
+                    gsap.to(aiBar, { borderColor: data.color, boxShadow: `0 0 60px ${data.color}88`, duration: 0.8 });
+                }
                 gsap.to(root, { '--accent': data.color, duration: 0.8 });
             }
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Site Knowledge
  * Description: Indexes your pages and posts so the command bar and chatbot answer from real site content (keyword search + context for Gemini).
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: AI Assistant
  * Requires Plugins: aetheris-core
  */
@@ -14,10 +14,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once __DIR__ . '/includes/class-aetheris-knowledge-index.php';
 require_once __DIR__ . '/includes/class-aetheris-knowledge-resolver.php';
 
+register_activation_hook( __FILE__, array( 'Aetheris_Knowledge_Index', 'rebuild' ) );
+
 class Aetheris_Site_Knowledge_Plugin {
 
 	public function __construct() {
-		register_activation_hook( __FILE__, array( 'Aetheris_Knowledge_Index', 'rebuild' ) );
+		add_action( 'init', array( 'Aetheris_Knowledge_Index', 'schedule_rebuild_if_missing' ), 25 );
 
 		add_action( 'save_post', array( 'Aetheris_Knowledge_Index', 'maybe_rebuild_on_save' ), 20, 2 );
 
@@ -39,8 +41,12 @@ class Aetheris_Site_Knowledge_Plugin {
 		if ( $response ) {
 			return $response;
 		}
-		$resolved = Aetheris_Knowledge_Resolver::resolve( $query, 8 );
-		return $resolved ?: $response;
+		$resolved = Aetheris_Knowledge_Resolver::resolve( $query, 6 );
+		if ( $resolved ) {
+			return $resolved;
+		}
+		$quick = Aetheris_Knowledge_Resolver::quick_page_intent( $query );
+		return $quick ?: $response;
 	}
 
 	/**
@@ -56,10 +62,11 @@ class Aetheris_Site_Knowledge_Plugin {
 		if ( $resolved ) {
 			return $resolved;
 		}
-		if ( ! get_option( 'aetheris_gemini_key' ) ) {
-			return Aetheris_Knowledge_Resolver::help_fallback();
+		$quick = Aetheris_Knowledge_Resolver::quick_page_intent( $query );
+		if ( $quick ) {
+			return $quick;
 		}
-		return $response;
+		return Aetheris_Knowledge_Resolver::help_fallback();
 	}
 
 	/**

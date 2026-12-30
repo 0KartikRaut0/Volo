@@ -48,8 +48,14 @@
 		}
 
 		function handleResponse(data) {
-			if (data.answer) {
-				appendMessage(data.answer, 'bot');
+			var text = data && data.answer ? String(data.answer) : '';
+			if (!text && data && data.message) {
+				text = String(data.message);
+			}
+			if (text) {
+				appendMessage(text, 'bot');
+			} else {
+				appendMessage('No answer came back. Try “pricing”, “services”, or “contact”.', 'bot');
 			}
 			if (data.action === 'navigate' && data.url) {
 				window.setTimeout(function () {

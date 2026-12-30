@@ -2,11 +2,36 @@
 /**
  * Plugin Name: Aetheris AI Core
  * Description: Essential Agentic logic for site navigation and Intent Engine fallback.
- * Version: 2.4.0
+ * Version: 2.4.1
  * Author: AI Assistant
  */
 
 if (!defined('ABSPATH')) exit;
+
+/**
+ * Ensure REST/JS always receive a complete payload.
+ *
+ * @param array<string, mixed>|mixed $response Raw.
+ * @return array<string, mixed>
+ */
+function aetheris_sanitize_ai_response( $response ) {
+    if ( ! is_array( $response ) ) {
+        $response = array();
+    }
+    if ( empty( $response['answer'] ) || ! is_string( $response['answer'] ) ) {
+        $response['answer'] = __( 'Sorry — I could not answer that. Try pricing, services, our work, or contact.', 'aetheris' );
+    }
+    if ( empty( $response['action'] ) ) {
+        $response['action'] = 'none';
+    }
+    if ( empty( $response['color'] ) ) {
+        $response['color'] = '#00d2ff';
+    }
+    if ( empty( $response['reasoning'] ) || ! is_array( $response['reasoning'] ) ) {
+        $response['reasoning'] = array( __( 'Processing complete.', 'aetheris' ) );
+    }
+    return $response;
+}
 
 class Aetheris_AI_Core {
     public function __construct() {
@@ -66,12 +91,11 @@ class Aetheris_AI_Core {
         // Allow external plugins (like HyperBrain) to handle the query
         $response = apply_filters('aetheris_ai_query_response', null, $query);
 
-        if ($response) {
-            return rest_ensure_response($response);
+        if ( is_array( $response ) && ! empty( $response['answer'] ) ) {
+            return rest_ensure_response( aetheris_sanitize_ai_response( $response ) );
         }
 
-        // Fallback to internal Intent Engine
-        return rest_ensure_response($this->intent_engine($query));
+        return rest_ensure_response( aetheris_sanitize_ai_response( $this->intent_engine( $query ) ) );
     }
 
     private function intent_engine($query) {

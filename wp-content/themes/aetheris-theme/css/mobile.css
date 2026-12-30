@@ -1,0 +1,367 @@
+/**
+ * Aetheris — mobile & tablet layout
+ */
+
+@media (max-width: 900px) {
+	:root {
+		--aetheris-header-clear: 76px;
+	}
+
+	.aetheris-main {
+		padding-left: 14px;
+		padding-right: 14px;
+		padding-bottom: 32px;
+	}
+
+	.aetheris-header {
+		top: 12px;
+		width: calc(100% - 20px);
+		padding: 10px 14px !important;
+		border-radius: 22px !important;
+		display: grid !important;
+		grid-template-columns: 1fr auto;
+		grid-template-rows: auto auto;
+		align-items: center !important;
+		gap: 0 10px !important;
+	}
+
+	.aetheris-brand {
+		grid-column: 1;
+		grid-row: 1;
+		max-width: 100%;
+	}
+
+	.aetheris-brand-wordmark,
+	.aetheris-brand .wp-block-site-title {
+		font-size: clamp(0.85rem, 4vw, 1rem);
+		white-space: normal;
+		line-height: 1.2;
+	}
+
+	.aetheris-brand-tagline,
+	.aetheris-brand .wp-block-site-tagline {
+		font-size: 0.65rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.aetheris-header-nav {
+		display: contents;
+	}
+
+	.aetheris-nav-toggle {
+		grid-column: 2;
+		grid-row: 1;
+		justify-self: end;
+		align-self: center;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		margin: 0;
+		padding: 0;
+		border: 1px solid rgba(0, 210, 255, 0.35);
+		border-radius: 14px;
+		background: rgba(3, 0, 20, 0.85);
+		color: #fff;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.aetheris-nav-toggle-icon {
+		display: block;
+		width: 18px;
+		height: 2px;
+		background: currentColor;
+		border-radius: 2px;
+		position: relative;
+		transition: background 0.2s ease;
+	}
+
+	.aetheris-nav-toggle-icon::before,
+	.aetheris-nav-toggle-icon::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		width: 18px;
+		height: 2px;
+		background: currentColor;
+		border-radius: 2px;
+		transition: transform 0.2s ease, top 0.2s ease;
+	}
+
+	.aetheris-nav-toggle-icon::before {
+		top: -6px;
+	}
+
+	.aetheris-nav-toggle-icon::after {
+		top: 6px;
+	}
+
+	.aetheris-nav-toggle[aria-expanded="true"] .aetheris-nav-toggle-icon {
+		background: transparent;
+	}
+
+	.aetheris-nav-toggle[aria-expanded="true"] .aetheris-nav-toggle-icon::before {
+		top: 0;
+		transform: rotate(45deg);
+	}
+
+	.aetheris-nav-toggle[aria-expanded="true"] .aetheris-nav-toggle-icon::after {
+		top: 0;
+		transform: rotate(-45deg);
+	}
+
+	.aetheris-header .aetheris-nav {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		width: 100%;
+		max-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		visibility: hidden;
+		transition: max-height 0.35s ease, opacity 0.25s ease, visibility 0.25s ease;
+	}
+
+	.aetheris-header:has(.aetheris-header-nav.is-open) {
+		--aetheris-header-clear: min(42vh, 320px);
+	}
+
+	.aetheris-header-nav.is-open .aetheris-nav {
+		max-height: 70vh;
+		overflow-y: auto;
+		opacity: 1;
+		visibility: visible;
+		margin-top: 10px;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.aetheris-nav-list {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0;
+		width: 100%;
+		padding: 8px 0 4px;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.aetheris-nav-list > li {
+		width: 100%;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.aetheris-header a,
+	.aetheris-nav-list a {
+		display: block;
+		padding: 14px 12px;
+		font-size: 0.72rem;
+		white-space: normal;
+	}
+
+	.aetheris-nav-list .sub-menu a {
+		padding-left: 24px;
+		font-size: 0.68rem;
+	}
+
+	.ai-command-bar-container {
+		margin-bottom: 10px !important;
+	}
+
+	.ai-command-bar {
+		padding: 10px 16px !important;
+		border-radius: 20px !important;
+	}
+
+	.ai-command-bar input {
+		font-size: 16px;
+		min-width: 0;
+	}
+
+	.ai-command-bar .icon,
+	.ai-command-bar .mic-btn {
+		font-size: 1rem;
+		flex-shrink: 0;
+	}
+
+	.thought-log {
+		right: 12px;
+		left: 12px;
+		top: auto;
+		bottom: 88px;
+		transform: none;
+		width: auto;
+		height: 100px;
+		padding: 12px 14px;
+		font-size: 0.62rem;
+		border-radius: 16px;
+		pointer-events: none;
+	}
+
+	.home-lead {
+		font-size: 0.92rem;
+		padding: 0 4px;
+		margin-bottom: 16px;
+	}
+
+	.home-prompt-row {
+		gap: 6px;
+		margin-bottom: 14px;
+	}
+
+	.home-chip {
+		padding: 10px 14px;
+		font-size: 0.7rem;
+	}
+
+	.card {
+		padding: 20px !important;
+		border-radius: 22px !important;
+	}
+
+	.card:hover {
+		transform: none;
+	}
+
+	.stat-glow {
+		font-size: 2.5rem !important;
+	}
+
+	.stat-glow-small {
+		font-size: 1.85rem !important;
+	}
+
+	.home-section-title {
+		font-size: 1.1rem;
+	}
+
+	.card-strip {
+		border-radius: 22px !important;
+		padding: 16px 18px !important;
+		flex-direction: column;
+		align-items: flex-start;
+		text-align: left;
+	}
+
+	.home-cta-strip {
+		align-items: stretch;
+	}
+
+	.home-cta-btn,
+	.contact-submit {
+		width: 100%;
+		text-align: center;
+		justify-content: center;
+		min-height: 44px;
+	}
+
+	.home-process {
+		grid-template-columns: 1fr;
+	}
+
+	.home-logo-wall {
+		gap: 8px;
+	}
+
+	.logo-cell {
+		padding: 10px 14px;
+		font-size: 0.62rem;
+	}
+
+	.aetheris-footer-inner {
+		flex-direction: column;
+		align-items: flex-start;
+		border-radius: 22px !important;
+		padding: 16px 18px !important;
+	}
+
+	.aetheris-footer-nav {
+		line-height: 1.8;
+	}
+
+	.contact-title {
+		font-size: clamp(1.85rem, 8vw, 2.75rem);
+	}
+
+	.contact-form-actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.contact-mail-fallback {
+		text-align: center;
+	}
+
+	.portfolio-archive-grid {
+		grid-template-columns: 1fr !important;
+	}
+
+	.portfolio-archive-card .wp-block-post-featured-image img {
+		height: 200px;
+	}
+
+	.pricing-compare {
+		font-size: 0.78rem;
+	}
+
+	.pricing-compare th,
+	.pricing-compare td {
+		padding: 10px 10px;
+	}
+
+	.legal-body {
+		padding: 20px 18px !important;
+	}
+
+	.aetheris-company-bg.is-fixed {
+		background-attachment: scroll;
+	}
+}
+
+@media (max-width: 480px) {
+	:root {
+		--aetheris-header-clear: 88px;
+	}
+
+	.aetheris-header {
+		top: 8px;
+	}
+
+	.thought-log {
+		display: none;
+	}
+
+	.home-mosaic {
+		gap: 12px;
+		margin-bottom: 28px;
+	}
+
+	.card-media {
+		min-height: 180px;
+	}
+
+	.card-media img {
+		min-height: 180px;
+	}
+
+	.aetheris-social-icons {
+		justify-content: center;
+	}
+
+	.aetheris-social-icon-btn {
+		width: 48px;
+		height: 48px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aetheris-nav-toggle-icon,
+	.aetheris-nav-toggle-icon::before,
+	.aetheris-nav-toggle-icon::after,
+	.aetheris-header .aetheris-nav,
+	.card {
+		transition: none !important;
+	}
+}

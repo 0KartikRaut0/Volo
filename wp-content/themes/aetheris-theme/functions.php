@@ -111,14 +111,46 @@ function aetheris_setup() {
 }
 add_action('after_setup_theme', 'aetheris_setup');
 
+function aetheris_wrap_primary_nav( $html ) {
+	if ( ! is_string( $html ) || strpos( $html, 'aetheris-nav' ) === false ) {
+		return $html;
+	}
+
+	if ( strpos( $html, 'id="aetheris-primary-navigation"' ) === false ) {
+		$html = preg_replace(
+			'/<nav(\s+class="aetheris-nav")/i',
+			'<nav id="aetheris-primary-navigation"$1',
+			$html,
+			1
+		);
+	}
+
+	$toggle = '<button type="button" class="aetheris-nav-toggle" aria-expanded="false" aria-controls="aetheris-primary-navigation" aria-label="' . esc_attr__( 'Menu', 'aetheris' ) . '"><span class="aetheris-nav-toggle-icon" aria-hidden="true"></span></button>';
+
+	return '<div class="aetheris-header-nav">' . $toggle . $html . '</div>';
+}
+
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '3.9.0');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.0');
+    wp_enqueue_style(
+        'aetheris-mobile',
+        get_template_directory_uri() . '/css/mobile.css',
+        array( 'aetheris-style' ),
+        '1.0.0'
+    );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
     wp_enqueue_script('gsap-scrollTo', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js', array('gsap'), null, true);
     
     wp_enqueue_script('aetheris-ai-core', get_template_directory_uri() . '/js/ai-core.js', array('gsap', 'gsap-scrollTo'), '3.5.2', true);
+    wp_enqueue_script(
+        'aetheris-mobile-nav',
+        get_template_directory_uri() . '/js/mobile-nav.js',
+        array(),
+        '1.0.0',
+        true
+    );
     
     wp_localize_script('aetheris-ai-core', 'aetherisVars', array(
         'restUrl' => esc_url_raw(rest_url('aetheris/v1')),
@@ -150,9 +182,9 @@ function aetheris_menu_shortcode() {
 
     $html = wp_nav_menu( $args );
     if ( $html ) {
-        return $html;
+        return aetheris_wrap_primary_nav( $html );
     }
-    return aetheris_menu_fallback();
+    return aetheris_wrap_primary_nav( aetheris_menu_fallback() );
 }
 
 function aetheris_menu_fallback() {

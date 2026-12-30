@@ -1,6 +1,6 @@
 /*
 Theme Name: Aetheris AI
-Version: 3.8.2
+Version: 4.0.0
 Author: AI Assistant
 */
 
@@ -493,7 +493,6 @@ body {
 @media (max-width: 900px) {
     .home-mosaic { grid-template-columns: 1fr; }
     .card-span-3, .card-span-4, .card-span-5, .card-span-6, .card-span-7, .card-span-8, .card-span-12 { grid-column: span 1; }
-    .aetheris-nav-list { flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
     .aetheris-nav-list > li.menu-item-has-children::after {
         display: none;
     }
@@ -503,9 +502,13 @@ body {
         visibility: hidden;
         opacity: 1;
         display: none;
-        margin-top: 8px;
+        margin-top: 0;
         width: 100%;
         box-shadow: none;
+        border: none;
+        border-radius: 0;
+        background: rgba(0, 0, 0, 0.25);
+        padding: 0;
     }
     .aetheris-nav-list li.is-open > .sub-menu {
         display: block;
@@ -516,6 +519,18 @@ body {
     .work-case--reverse .work-case-story {
         order: unset;
     }
+}
+
+.aetheris-nav-toggle {
+	display: none;
+}
+
+.aetheris-header-nav {
+	display: contents;
+}
+
+body.aetheris-nav-open {
+	overflow: hidden;
 }
 
 .card-accent {

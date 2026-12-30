@@ -152,6 +152,18 @@
 	padding-top: 22px;
 }
 
+@media (max-width: 900px) {
+	.aetheris-ad {
+		margin-bottom: 20px;
+		padding: 16px;
+	}
+
+	.aetheris-ad--strip {
+		bottom: 96px;
+		width: min(94%, 640px);
+	}
+}
+
 @media (max-width: 640px) {
 	.aetheris-ad__inner {
 		flex-direction: column;
@@ -159,6 +171,6 @@
 	}
 
 	.aetheris-ad--strip {
-		bottom: 88px;
+		bottom: 84px;
 	}
 }

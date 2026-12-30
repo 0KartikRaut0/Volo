@@ -47,9 +47,25 @@
 		}
 	});
 
+	function pushAdsense() {
+		document.querySelectorAll(".aetheris-ad__adsense ins.adsbygoogle").forEach(function (ins) {
+			if (ins.getAttribute("data-adsbygoogle-status")) {
+				return;
+			}
+			try {
+				(window.adsbygoogle = window.adsbygoogle || []).push({});
+			} catch (e) {
+				/* ignore */
+			}
+		});
+	}
+
 	if (document.readyState === "loading") {
 		document.addEventListener("DOMContentLoaded", applyDismissed);
 	} else {
 		applyDismissed();
 	}
+
+	document.addEventListener("DOMContentLoaded", pushAdsense);
+	window.addEventListener("load", pushAdsense);
 })();

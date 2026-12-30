@@ -64,15 +64,20 @@
 		width: auto !important;
 		max-width: none !important;
 		transform: none !important;
-		padding: 6px 10px 6px 12px !important;
+		padding: 7px 12px !important;
 		border-radius: 14px !important;
 		min-height: 0 !important;
 		display: flex !important;
-		flex-direction: column !important;
+		flex-direction: row !important;
 		flex-wrap: nowrap !important;
-		align-items: stretch !important;
+		align-items: center !important;
 		gap: 0 !important;
 		box-sizing: border-box;
+	}
+
+	.aetheris-header.is-nav-open {
+		flex-direction: column !important;
+		align-items: stretch !important;
 	}
 
 	.aetheris-header.wp-block-group {
@@ -82,8 +87,7 @@
 	.aetheris-header > .wp-block-shortcode {
 		margin: 0 !important;
 		padding: 0 !important;
-		display: block;
-		width: 100%;
+		display: contents;
 	}
 
 	.aetheris-header.is-layout-flex,
@@ -108,17 +112,24 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
+		flex: 1 1 auto;
 		width: 100%;
 		min-width: 0;
 		min-height: 0;
+		margin: 0;
+		padding: 0;
 	}
 
 	.aetheris-header .aetheris-brand {
-		flex-direction: row;
-		align-items: center;
+		flex: 1 1 auto;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: center;
+		align-self: center;
 		max-width: calc(100% - 44px);
 		gap: 0 !important;
 		padding: 0;
+		margin: 0;
 	}
 
 	.aetheris-header .aetheris-brand-text {
@@ -185,11 +196,12 @@
 
 	.aetheris-nav-toggle {
 		flex: 0 0 auto;
+		align-self: center;
 		display: inline-flex !important;
 		align-items: center;
 		justify-content: center;
-		width: 40px;
-		height: 40px;
+		width: 36px;
+		height: 36px;
 		margin: 0;
 		padding: 0;
 		border: 1px solid rgba(0, 210, 255, 0.35);
@@ -244,9 +256,22 @@
 		transform: rotate(-45deg);
 	}
 
+	.aetheris-header:not(.is-nav-open) .aetheris-header-nav {
+		display: none !important;
+		width: 0 !important;
+		height: 0 !important;
+		overflow: hidden !important;
+		margin: 0 !important;
+		padding: 0 !important;
+		border: 0 !important;
+	}
+
 	.aetheris-header-nav {
 		display: block;
 		width: 100%;
+		flex: 0 0 auto;
+		margin: 0;
+		padding: 0;
 	}
 
 	.aetheris-header .aetheris-nav {
@@ -254,20 +279,28 @@
 		width: 100%;
 		flex: none;
 		min-width: 0;
-		margin-top: 8px;
-		padding-top: 8px;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		margin: 0;
+		padding: 0;
+		border: none;
 		max-height: min(60vh, 420px);
 		overflow-y: auto;
 		-webkit-overflow-scrolling: touch;
 	}
 
-	.aetheris-header.is-nav-open .aetheris-nav {
-		display: block;
+	.aetheris-header.is-nav-open .aetheris-header-nav {
+		display: block !important;
+		width: 100% !important;
+		height: auto !important;
+		margin-top: 6px !important;
+		padding-top: 6px !important;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
 	}
 
-	.aetheris-header.is-nav-open {
-		--aetheris-header-clear: 120px;
+	.aetheris-header.is-nav-open .aetheris-nav {
+		display: block;
+		margin-top: 0;
+		padding-top: 0;
+		border-top: none;
 	}
 
 	.aetheris-nav-list {
@@ -451,6 +484,10 @@
 	.ai-command-bar input {
 		font-size: 16px;
 		min-width: 0;
+	}
+
+	.ai-command-bar input::placeholder {
+		font-size: 0.72rem;
 	}
 
 	.ai-command-bar .icon,

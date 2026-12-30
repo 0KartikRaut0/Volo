@@ -393,6 +393,28 @@
 		margin-bottom: 20px;
 	}
 
+	#home-testimonials {
+		margin-bottom: 12px !important;
+	}
+
+	.testimonial-stage {
+		margin-bottom: 8px !important;
+	}
+
+	.testimonial-dots {
+		margin-bottom: 4px;
+	}
+
+	#home-faq.home-section,
+	.home-faq-section {
+		margin-top: 0 !important;
+		margin-bottom: 16px !important;
+	}
+
+	.home-faq-section .home-section-title {
+		margin-bottom: 8px;
+	}
+
 	.home-mosaic {
 		gap: 12px;
 		margin-bottom: 16px !important;

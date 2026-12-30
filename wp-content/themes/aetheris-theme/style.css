@@ -984,21 +984,36 @@ body.aetheris-nav-open {
 
 .card-image-hero {
     padding: 0 !important;
-    overflow: hidden;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+    height: auto;
 }
 
 .card-image-hero img {
     width: 100%;
-    height: 100%;
-    min-height: 280px;
+    height: auto;
+    min-height: 200px;
+    max-height: 420px;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     display: block;
+    border-radius: 24px 24px 0 0;
+}
+
+.card-image-hero:not(:has(figcaption)) img {
+    border-radius: 24px;
 }
 
 .card-image-hero figcaption {
-    padding: 12px 16px;
+    margin: 0;
+    padding: 12px 16px 14px;
     font-size: 0.75rem;
-    opacity: 0.7;
+    line-height: 1.4;
+    opacity: 0.8;
+    border-radius: 0 0 24px 24px;
+    background: rgba(0, 0, 0, 0.25);
 }
 
 .home-mini-links {
@@ -1275,27 +1290,28 @@ body.aetheris-nav-open {
 }
 
 .testimonial-stage {
-    position: relative;
-    min-height: 200px;
+    display: grid;
     max-width: 720px;
-    margin: 0 auto 16px;
+    margin: 0 auto 12px;
+    min-height: 0;
 }
 
 .testimonial-card {
-    position: absolute;
-    inset: 0;
+    grid-area: 1 / 1;
+    position: relative;
     margin: 0;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.45s ease, transform 0.45s ease;
-    transform: translateY(12px);
+    transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+    transform: translateY(8px);
 }
 
 .testimonial-card.is-active {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     transform: translateY(0);
-    position: relative;
 }
 
 .testimonial-card footer {

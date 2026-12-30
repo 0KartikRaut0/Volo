@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Aetheris Chatbot
  * Description: Floating site chat — uses the same AI brain as the command bar (Aetheris Core + optional Gemini).
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: AI Assistant
  * Requires Plugins: aetheris-core
  */
@@ -86,13 +86,13 @@ class Aetheris_Chatbot {
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.css', __FILE__ ),
 			array(),
-			'1.0.2'
+			'1.0.3'
 		);
 		wp_enqueue_script(
 			'aetheris-chatbot',
 			plugins_url( 'assets/chatbot.js', __FILE__ ),
 			array(),
-			'1.0.2',
+			'1.0.3',
 			true
 		);
 		wp_localize_script(
@@ -127,7 +127,7 @@ class Aetheris_Chatbot {
 		$pos = 'left' === $s['position'] ? 'is-left' : 'is-right';
 		?>
 		<div id="aetheris-chatbot" class="aetheris-chatbot <?php echo esc_attr( $pos ); ?>" aria-live="polite">
-			<button type="button" class="aetheris-chatbot-launcher glass" id="aetheris-chatbot-launcher" aria-expanded="false" aria-controls="aetheris-chatbot-panel">
+			<button type="button" class="aetheris-chatbot-launcher glass" id="aetheris-chatbot-launcher" aria-expanded="false" aria-controls="aetheris-chatbot-panel" aria-label="<?php echo esc_attr( $s['title'] ); ?>">
 				<span class="aetheris-chatbot-launcher-icon" aria-hidden="true">💬</span>
 				<span class="aetheris-chatbot-launcher-label"><?php echo esc_html( $s['title'] ); ?></span>
 			</button>

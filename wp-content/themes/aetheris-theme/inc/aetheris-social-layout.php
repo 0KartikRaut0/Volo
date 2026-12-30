@@ -13,25 +13,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array<int, array{ id: string, label: string, url: string, handle: string, stat?: string }>
  */
 function aetheris_social_profiles() {
-	if ( function_exists( 'aetheris_social_profiles_from_globals' ) ) {
-		$profiles = aetheris_social_profiles_from_globals();
-	} else {
-		$profiles = array();
-	}
-	if ( empty( $profiles ) ) {
-		$d = function_exists( 'aetheris_globals_defaults' ) ? aetheris_globals_defaults() : array();
-		foreach ( $d['social'] ?? array() as $id => $row ) {
-			$profiles[] = array(
-				'id'     => $id,
-				'label'  => $id,
-				'url'    => $row['url'],
-				'handle' => $row['handle'],
-				'stat'   => $row['stat'] ?? '',
-			);
-		}
-	}
+	$profiles = function_exists( 'aetheris_social_profiles_from_globals' )
+		? aetheris_social_profiles_from_globals()
+		: array();
 
 	return apply_filters( 'aetheris_social_profiles', $profiles );
+}
+
+/**
+ * @param array<int, array<string, string>> $profiles Profile list.
+ * @param string                            $id       Network id.
+ * @return array<string, string>|null
+ */
+function aetheris_social_profile_by_id( $profiles, $id ) {
+	foreach ( $profiles as $profile ) {
+		if ( isset( $profile['id'] ) && $id === $profile['id'] ) {
+			return $profile;
+		}
+	}
+	return null;
 }
 
 /**
@@ -124,7 +124,11 @@ function aetheris_social_presence_html( $context = 'home' ) {
 		return ob_get_clean();
 	}
 
-	// Home — section with widgets.
+	$linkedin  = aetheris_social_profile_by_id( $profiles, 'linkedin' );
+	$github    = aetheris_social_profile_by_id( $profiles, 'github' );
+	$youtube   = aetheris_social_profile_by_id( $profiles, 'youtube' );
+	$count     = count( $profiles );
+
 	ob_start();
 	?>
 	<section class="home-section aetheris-social-section" id="home-social">
@@ -136,38 +140,78 @@ function aetheris_social_presence_html( $context = 'home' ) {
 				<p>We post sprint recaps, WordPress performance tips, and AI integration patterns — no spam, no vanity metrics chase.</p>
 				<?php echo $icons; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
+			<?php if ( $linkedin ) : ?>
 			<div class="card card-minimal card-span-4 aetheris-social-widget">
 				<p class="social-widget-kicker">LinkedIn</p>
 				<p class="social-widget-quote">&ldquo;How we turned an agentic command bar into a production WordPress theme in 6 weeks.&rdquo;</p>
 				<p class="social-widget-meta"><strong>2.4k</strong> reactions · <span>Demo post</span></p>
 				<p class="card-cta">
-					<a href="<?php echo esc_url( $profiles[0]['url'] ); ?>" target="_blank" rel="noopener noreferrer">Read on LinkedIn →</a>
+					<a href="<?php echo esc_url( $linkedin['url'] ); ?>" target="_blank" rel="noopener noreferrer">Read on LinkedIn →</a>
 				</p>
 			</div>
+			<?php endif; ?>
+			<?php if ( $github ) : ?>
 			<div class="card card-outline card-span-3 aetheris-social-widget">
 				<p class="social-widget-kicker">GitHub</p>
-				<p><strong>@aetheris-studio</strong> — WP REST helpers, block patterns, and importer tooling.</p>
+				<p><strong><?php echo esc_html( $github['handle'] ); ?></strong> — WP REST helpers, block patterns, and importer tooling.</p>
 				<p class="social-widget-meta">Pinned: <em>aetheris-core</em></p>
 				<p class="card-cta">
-					<a href="<?php echo esc_url( $profiles[2]['url'] ); ?>" target="_blank" rel="noopener noreferrer">View org →</a>
+					<a href="<?php echo esc_url( $github['url'] ); ?>" target="_blank" rel="noopener noreferrer">View org →</a>
 				</p>
 			</div>
+			<?php endif; ?>
 			<div class="card card-stat card-span-4 aetheris-social-stat">
 				<p class="stat-label">Community</p>
-				<p class="stat-glow-small">5</p>
+				<p class="stat-glow-small"><?php echo (int) $count; ?></p>
 				<p>Channels · edit URLs in <strong>Aetheris Control → Site content &amp; links</strong></p>
 			</div>
+			<?php if ( $youtube ) : ?>
 			<div class="card card-media card-span-8 aetheris-social-widget aetheris-social-widget--video">
 				<div class="social-video-placeholder glass">
 					<span class="social-video-play" aria-hidden="true">▶</span>
 					<span>YouTube — &ldquo;Ship log: mosaic home layouts&rdquo;</span>
 				</div>
 				<p class="card-cta">
-					<a href="<?php echo esc_url( $profiles[3]['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
+					<a href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
 				</p>
 			</div>
+			<?php endif; ?>
 		</div>
 	</section>
 	<?php
 	return ob_get_clean();
 }
+
+/**
+ * Replace baked-in social HTML in page content with live Control Center settings.
+ *
+ * @param string $content Post content.
+ */
+function aetheris_filter_social_in_content( $content ) {
+	if ( strpos( $content, 'aetheris-social' ) === false || ! function_exists( 'aetheris_social_presence_html' ) ) {
+		return $content;
+	}
+
+	if ( preg_match( '/<section[^>]*\bid=["\']home-social["\'][^>]*>.*?<\/section>/is', $content ) ) {
+		$fresh = aetheris_social_presence_html( 'home' );
+		$content = preg_replace(
+			'/<section[^>]*\bid=["\']home-social["\'][^>]*>.*?<\/section>/is',
+			$fresh,
+			$content,
+			1
+		);
+	}
+
+	if ( strpos( $content, 'aetheris-social--contact' ) !== false ) {
+		$fresh   = aetheris_social_presence_html( 'contact' );
+		$content = preg_replace(
+			'/<div class="aetheris-social aetheris-social--contact[^>]*>[\s\S]*?<\/ul>\s*<\/div>/',
+			$fresh,
+			$content,
+			1
+		);
+	}
+
+	return $content;
+}
+add_filter( 'the_content', 'aetheris_filter_social_in_content', 26 );

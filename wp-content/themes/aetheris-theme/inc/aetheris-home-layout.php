@@ -117,9 +117,17 @@ function aetheris_home_sections_html() {
         <p class="home-section-lead">A reel from our software and web delivery — swap in your own showreel anytime.</p>
         <div class="home-mosaic">
             <div class="card card-video glass card-span-7">
-                <video class="home-demo-video" controls playsinline preload="metadata" poster="<?php echo $dash; ?>">
-                    <source src="<?php echo $video; ?>" type="video/mp4">
-                </video>
+                <?php
+                if ( function_exists( 'aetheris_showreel_player_html' ) ) {
+                    echo aetheris_showreel_player_html( array( 'poster' => aetheris_demo_image_url( 'ai_dashboard' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                } else {
+                    ?>
+                    <video class="home-demo-video" controls playsinline preload="metadata" poster="<?php echo esc_url( $dash ); ?>">
+                        <source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
+                    </video>
+                    <?php
+                }
+                ?>
                 <p class="video-caption">Demo loop — same clip used on the Software page.</p>
             </div>
             <div class="card card-gradient card-span-5 card-stack">

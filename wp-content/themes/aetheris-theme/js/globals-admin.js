@@ -35,6 +35,7 @@
 	$('#aetheris-globals-clear-showreel').on('click', function (e) {
 		e.preventDefault();
 		$('#aetheris-globals-showreel-id').val('0');
+		$('#aetheris-globals-showreel-url').val('');
 		$('#aetheris-globals-showreel-preview').empty();
 		$('#aetheris-globals-showreel-id').trigger('change');
 		$('#aetheris-globals-showreel-url').trigger('change');

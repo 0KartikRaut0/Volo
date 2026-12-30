@@ -36,9 +36,17 @@ function aetheris_software_sections_html() {
         <h2 class="home-section-title">Build in motion</h2>
         <div class="home-mosaic page-mosaic">
             <div class="card card-video glass card-span-7">
-                <video class="home-demo-video" controls playsinline preload="metadata" poster="<?php echo esc_url( aetheris_demo_image_url( 'ai_dashboard' ) ); ?>">
-                    <source src="<?php echo $video; ?>" type="video/mp4">
-                </video>
+                <?php
+                if ( function_exists( 'aetheris_showreel_player_html' ) ) {
+                    echo aetheris_showreel_player_html( array( 'poster' => aetheris_demo_image_url( 'ai_dashboard' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                } else {
+                    ?>
+                    <video class="home-demo-video" controls playsinline preload="metadata" poster="<?php echo esc_url( aetheris_demo_image_url( 'ai_dashboard' ) ); ?>">
+                        <source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
+                    </video>
+                    <?php
+                }
+                ?>
                 <p class="video-caption">Demo reel — set in Aetheris Control → Site content &amp; links.</p>
             </div>
             <div class="card card-gradient card-span-5">

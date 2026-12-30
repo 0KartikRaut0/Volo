@@ -66,8 +66,32 @@ function aetheris_get_globals() {
 		} else {
 			$merged['social'][ $id ] = array_merge( $row, $merged['social'][ $id ] );
 		}
+		$merged['social'][ $id ]['enabled'] = aetheris_social_row_is_enabled( $merged['social'][ $id ] ) ? 1 : 0;
 	}
 	return $merged;
+}
+
+/**
+ * @param array<string, mixed> $row Social row from globals.
+ */
+function aetheris_social_row_is_enabled( $row ) {
+	if ( ! is_array( $row ) || ! array_key_exists( 'enabled', $row ) ) {
+		return true;
+	}
+	return 1 === aetheris_sanitize_social_enabled( $row['enabled'] );
+}
+
+/**
+ * @param mixed $value Raw enabled flag (checkbox + hidden may arrive as array).
+ */
+function aetheris_sanitize_social_enabled( $value ) {
+	if ( is_array( $value ) ) {
+		$value = end( $value );
+	}
+	if ( true === $value || 1 === $value || '1' === (string) $value ) {
+		return 1;
+	}
+	return 0;
 }
 
 /**
@@ -82,8 +106,11 @@ function aetheris_sanitize_globals_settings( $input ) {
 
 	$showreel_id  = isset( $input['showreel_id'] ) ? absint( $input['showreel_id'] ) : 0;
 	$showreel_url = isset( $input['showreel_url'] ) ? esc_url_raw( trim( (string) $input['showreel_url'] ) ) : '';
+	$is_embed     = aetheris_showreel_embed_provider( $showreel_url );
 
-	if ( $showreel_id ) {
+	if ( $is_embed ) {
+		$showreel_id = 0;
+	} elseif ( $showreel_id ) {
 		$from_att = wp_get_attachment_url( $showreel_id );
 		if ( $from_att ) {
 			$showreel_url = $from_att;
@@ -95,7 +122,7 @@ function aetheris_sanitize_globals_settings( $input ) {
 	foreach ( $d['social'] as $id => $defaults ) {
 		$row = isset( $raw_s[ $id ] ) && is_array( $raw_s[ $id ] ) ? $raw_s[ $id ] : array();
 		$social[ $id ] = array(
-			'enabled' => empty( $row['enabled'] ) ? 0 : 1,
+			'enabled' => aetheris_sanitize_social_enabled( $row['enabled'] ?? 0 ),
 			'url'     => esc_url_raw( trim( (string) ( $row['url'] ?? $defaults['url'] ) ) ),
 			'handle'  => sanitize_text_field( $row['handle'] ?? $defaults['handle'] ),
 			'stat'    => sanitize_text_field( $row['stat'] ?? $defaults['stat'] ),
@@ -111,6 +138,83 @@ function aetheris_sanitize_globals_settings( $input ) {
 	update_option( 'aetheris_demo_video_url', $showreel_url );
 
 	return $out;
+}
+
+/**
+ * @param string $url Video or embed page URL.
+ * @return string youtube|vimeo|''
+ */
+function aetheris_showreel_embed_provider( $url ) {
+	if ( ! is_string( $url ) || '' === $url ) {
+		return '';
+	}
+	if ( preg_match( '#(?:youtube\.com|youtu\.be|youtube-nocookie\.com)#i', $url ) ) {
+		return 'youtube';
+	}
+	if ( preg_match( '#vimeo\.com#i', $url ) ) {
+		return 'vimeo';
+	}
+	return '';
+}
+
+/**
+ * @param string $url YouTube URL.
+ */
+function aetheris_showreel_youtube_id( $url ) {
+	if ( preg_match( '#(?:youtube\.com/watch\?(?:.*&)?v=|youtube\.com/embed/|youtube\.com/shorts/|youtu\.be/)([a-zA-Z0-9_-]{11})#', $url, $m ) ) {
+		return $m[1];
+	}
+	return '';
+}
+
+/**
+ * @param string $url Vimeo URL.
+ */
+function aetheris_showreel_vimeo_id( $url ) {
+	if ( preg_match( '#vimeo\.com/(?:video/)?(\d+)#', $url, $m ) ) {
+		return $m[1];
+	}
+	return '';
+}
+
+/**
+ * Player markup for Home, Software, and shortcode (MP4 file or YouTube/Vimeo embed).
+ *
+ * @param array<string, string> $args poster, class.
+ */
+function aetheris_showreel_player_html( $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'poster' => '',
+			'class'  => 'home-demo-video',
+		)
+	);
+
+	$url      = aetheris_showreel_video_url();
+	$provider = aetheris_showreel_embed_provider( $url );
+	$class    = esc_attr( $args['class'] );
+
+	if ( 'youtube' === $provider ) {
+		$video_id = aetheris_showreel_youtube_id( $url );
+		if ( ! $video_id ) {
+			return '';
+		}
+		$embed = 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) . '?rel=0&modestbranding=1';
+		return '<div class="aetheris-video-embed"><iframe class="' . $class . ' aetheris-video-embed__iframe" src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Showreel video', 'aetheris' ) . '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
+	}
+
+	if ( 'vimeo' === $provider ) {
+		$video_id = aetheris_showreel_vimeo_id( $url );
+		if ( ! $video_id ) {
+			return '';
+		}
+		$embed = 'https://player.vimeo.com/video/' . rawurlencode( $video_id );
+		return '<div class="aetheris-video-embed"><iframe class="' . $class . ' aetheris-video-embed__iframe" src="' . esc_url( $embed ) . '" title="' . esc_attr__( 'Showreel video', 'aetheris' ) . '" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>';
+	}
+
+	$poster_attr = $args['poster'] ? ' poster="' . esc_url( $args['poster'] ) . '"' : '';
+	return '<video class="' . $class . '" controls playsinline preload="metadata"' . $poster_attr . '><source src="' . esc_url( $url ) . '" type="video/mp4"></video>';
 }
 
 /**
@@ -166,17 +270,18 @@ add_action( 'admin_enqueue_scripts', 'aetheris_globals_admin_assets', 16 );
  * Dynamic showreel — use [aetheris_showreel] in the block editor (Shortcode block).
  */
 function aetheris_shortcode_showreel( $atts ) {
-	$url    = esc_url( aetheris_showreel_video_url() );
 	$poster = '';
 	if ( function_exists( 'aetheris_demo_image_url' ) ) {
-		$poster = esc_url( aetheris_demo_image_url( 'ai_dashboard' ) );
+		$poster = aetheris_demo_image_url( 'ai_dashboard' );
+	}
+	$player = aetheris_showreel_player_html( array( 'poster' => $poster ) );
+	if ( '' === $player ) {
+		return '';
 	}
 	ob_start();
 	?>
 	<div class="card card-video glass">
-		<video class="home-demo-video" controls playsinline preload="metadata"<?php echo $poster ? ' poster="' . $poster . '"' : ''; ?>>
-			<source src="<?php echo $url; ?>" type="video/mp4">
-		</video>
+		<?php echo $player; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built in aetheris_showreel_player_html ?>
 		<p class="video-caption">Showreel — change video in Aetheris Control → Site content &amp; links.</p>
 	</div>
 	<?php
@@ -190,16 +295,24 @@ add_shortcode( 'aetheris_showreel', 'aetheris_shortcode_showreel' );
  * @param string $content Post content.
  */
 function aetheris_filter_showreel_in_content( $content ) {
-	if ( strpos( $content, 'home-demo-video' ) === false ) {
+	if ( strpos( $content, 'home-demo-video' ) === false && strpos( $content, 'aetheris-video-embed' ) === false ) {
 		return $content;
 	}
-	$url = esc_url( aetheris_showreel_video_url() );
-	return preg_replace(
-		'/(<source\s+src=")[^"]+(")/i',
-		'${1}' . $url . '${2}',
-		$content,
-		1
-	);
+
+	$poster = '';
+	if ( function_exists( 'aetheris_demo_image_url' ) ) {
+		$poster = aetheris_demo_image_url( 'ai_dashboard' );
+	}
+	$player = aetheris_showreel_player_html( array( 'poster' => $poster ) );
+	if ( '' === $player ) {
+		return $content;
+	}
+
+	if ( preg_match( '/<div class="aetheris-video-embed">.*?<\/div>/is', $content ) ) {
+		return preg_replace( '/<div class="aetheris-video-embed">.*?<\/div>/is', $player, $content, 1 );
+	}
+
+	return preg_replace( '/<video class="home-demo-video"[^>]*>.*?<\/video>/is', $player, $content, 1 );
 }
 add_filter( 'the_content', 'aetheris_filter_showreel_in_content', 25 );
 
@@ -219,7 +332,7 @@ function aetheris_social_profiles_from_globals() {
 	$g        = aetheris_get_globals();
 	$profiles = array();
 	foreach ( $g['social'] as $id => $row ) {
-		if ( empty( $row['enabled'] ) || empty( $row['url'] ) ) {
+		if ( ! aetheris_social_row_is_enabled( $row ) || empty( $row['url'] ) ) {
 			continue;
 		}
 		$profiles[] = array(
@@ -280,8 +393,8 @@ function aetheris_cc_render_site_content_panel() {
 		<tr>
 			<th scope="row">Or video URL</th>
 			<td>
-				<input type="url" class="large-text" name="<?php echo esc_attr( $prefix ); ?>[showreel_url]" id="aetheris-globals-showreel-url" value="<?php echo esc_attr( $show_url ); ?>" placeholder="https://yoursite.com/wp-content/uploads/reel.mp4" />
-				<p class="description">If you pick a file above, its URL is saved here on save. You can also paste a direct MP4 link.</p>
+				<input type="url" class="large-text" name="<?php echo esc_attr( $prefix ); ?>[showreel_url]" id="aetheris-globals-showreel-url" value="<?php echo esc_attr( $show_url ); ?>" placeholder="https://www.youtube.com/watch?v=… or direct .mp4 link" />
+				<p class="description">Paste a <strong>YouTube</strong> or <strong>Vimeo</strong> link, or a direct MP4 URL. Media Library picks fill this field with an MP4 link.</p>
 			</td>
 		</tr>
 	<?php aetheris_cc_card_close(); ?>

@@ -134,12 +134,12 @@ function aetheris_prepare_primary_nav_html( $html ) {
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.7');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.8');
     wp_enqueue_style(
         'aetheris-mobile',
         get_template_directory_uri() . '/css/mobile.css',
         array( 'aetheris-style' ),
-        '1.7.1'
+        '1.7.2'
     );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
@@ -178,13 +178,8 @@ function aetheris_header_clear_sync_script() {
 			if (!header) {
 				return;
 			}
-			var mq = window.matchMedia("(max-width: 900px)");
-			if (!mq.matches) {
-				document.documentElement.style.removeProperty("--aetheris-header-clear");
-				return;
-			}
 			var top = parseFloat(window.getComputedStyle(header).top) || 0;
-			var gap = 6;
+			var gap = window.matchMedia("(max-width: 900px)").matches ? 6 : 12;
 			var clear = Math.ceil(top + header.getBoundingClientRect().height + gap);
 			document.documentElement.style.setProperty("--aetheris-header-clear", clear + "px");
 		}

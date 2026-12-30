@@ -10,8 +10,8 @@ Author: AI Assistant
     --accent: #00d2ff;
     --glass-bg: rgba(255, 255, 255, 0.03);
     --glass-border: rgba(255, 255, 255, 0.1);
-    /* Fixed header: top 20px + pill height — keep content tight underneath */
-    --aetheris-header-clear: 46px;
+    /* Set from measured header height (see aetheris_header_clear_sync_script). */
+    --aetheris-header-clear: 72px;
 }
 
 /* Core Layout */
@@ -568,33 +568,77 @@ body.aetheris-nav-open {
 		flex-direction: row !important;
 		flex-wrap: nowrap !important;
 		align-items: center !important;
-		justify-content: space-between !important;
-		gap: 16px !important;
+		justify-content: flex-start !important;
+		gap: 20px !important;
+		padding: 10px 28px 10px 32px !important;
+	}
+
+	.aetheris-header > .wp-block-shortcode {
+		display: contents;
 	}
 
 	.aetheris-header-bar {
 		display: flex;
-		flex: 1 1 auto;
+		flex: 0 1 auto;
 		align-items: center;
-		justify-content: space-between;
+		justify-content: flex-start;
 		min-width: 0;
+		max-width: min(440px, 42vw);
+	}
+
+	.aetheris-header-bar .aetheris-nav-toggle {
+		display: none !important;
+	}
+
+	.aetheris-header .aetheris-brand {
+		flex-direction: row;
+		align-items: center;
+		max-width: 100%;
+		gap: 10px;
+	}
+
+	.aetheris-header .aetheris-brand-text--tag-beside_wordmark,
+	.aetheris-header .aetheris-brand-text--tag-left_of_wordmark {
+		flex-wrap: nowrap;
+		align-items: center;
 	}
 
 	.aetheris-header-nav {
 		flex: 1 1 auto;
+		width: auto;
 		display: flex;
+		align-items: center;
 		justify-content: flex-end;
 		min-width: 0;
+		margin: 0;
+		padding: 0;
 	}
 
 	.aetheris-header .aetheris-nav {
 		display: flex !important;
+		align-items: center;
 		width: auto;
-		margin-top: 0;
-		padding-top: 0;
+		margin: 0;
+		padding: 0;
 		border-top: none;
 		max-height: none;
 		overflow: visible;
+	}
+
+	.aetheris-header .aetheris-nav-list {
+		align-items: center;
+	}
+
+	.aetheris-header .aetheris-nav-list > li {
+		display: flex;
+		align-items: center;
+	}
+
+	.aetheris-header .aetheris-nav-list a {
+		display: inline-flex;
+		align-items: center;
+		line-height: 1.2;
+		padding: 6px 0;
 	}
 }
 

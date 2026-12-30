@@ -26,6 +26,8 @@
 					'<p>Video selected (ID ' + attachment.id + ')</p>'
 				);
 			}
+			$('#aetheris-globals-showreel-id').trigger('change');
+			$('#aetheris-globals-showreel-url').trigger('change');
 		});
 		frame.open();
 	});
@@ -34,5 +36,7 @@
 		e.preventDefault();
 		$('#aetheris-globals-showreel-id').val('0');
 		$('#aetheris-globals-showreel-preview').empty();
+		$('#aetheris-globals-showreel-id').trigger('change');
+		$('#aetheris-globals-showreel-url').trigger('change');
 	});
 })(jQuery);

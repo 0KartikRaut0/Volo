@@ -20,7 +20,7 @@
 	margin: 0 0 24px;
 }
 
-.aetheris-cc-save-hint {
+.aetheris-cc-toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -32,12 +32,62 @@
 	background: rgba(0, 210, 255, 0.08);
 	border: 1px solid rgba(0, 210, 255, 0.25);
 	font-size: 0.85rem;
+	position: sticky;
+	top: 32px;
+	z-index: 20;
 }
 
-.aetheris-cc-save-footer {
-	margin-top: 28px;
-	padding-top: 20px;
-	border-top: 1px solid rgba(255, 255, 255, 0.1);
+.aetheris-cc-autosave {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+	min-height: 32px;
+}
+
+.aetheris-cc-autosave__dot {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #4ade80;
+	box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+}
+
+.aetheris-cc-autosave.is-saving .aetheris-cc-autosave__dot {
+	background: #fbbf24;
+	box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+	animation: aetheris-cc-pulse 1s ease-in-out infinite;
+}
+
+.aetheris-cc-autosave.is-error .aetheris-cc-autosave__dot {
+	background: #f87171;
+	box-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+}
+
+.aetheris-cc-autosave.is-saved .aetheris-cc-autosave__dot {
+	background: #4ade80;
+}
+
+@keyframes aetheris-cc-pulse {
+	0%,
+	100% {
+		opacity: 1;
+	}
+	50% {
+		opacity: 0.45;
+	}
+}
+
+.aetheris-cc-collapse-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.aetheris-cc-wrap .button-secondary {
+	background: rgba(255, 255, 255, 0.06) !important;
+	border-color: rgba(255, 255, 255, 0.18) !important;
+	color: #fff !important;
 }
 
 .aetheris-cc-wrap .button-primary {
@@ -161,18 +211,71 @@
 
 .aetheris-cc-card {
 	margin-top: 16px;
-	padding: 16px 18px;
 	border-radius: 14px;
 	background: rgba(255, 255, 255, 0.02);
 	border: 1px solid rgba(255, 255, 255, 0.06);
+	overflow: hidden;
+}
+
+.aetheris-cc-card-head {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.aetheris-cc-card-toggle {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	margin: 0;
+	padding: 14px 18px;
+	border: none;
+	background: transparent;
+	color: #00d2ff;
+	cursor: pointer;
+	text-align: left;
+	font: inherit;
+}
+
+.aetheris-cc-card-toggle:hover {
+	background: rgba(0, 210, 255, 0.06);
+}
+
+.aetheris-cc-card-chevron {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-right: 2px solid #00d2ff;
+	border-bottom: 2px solid #00d2ff;
+	transform: rotate(45deg);
+	transition: transform 0.2s ease;
+	margin-top: -4px;
+	flex-shrink: 0;
+}
+
+.aetheris-cc-card.is-collapsed .aetheris-cc-card-chevron {
+	transform: rotate(-45deg);
+	margin-top: 4px;
+}
+
+.aetheris-cc-card-body {
+	padding: 0 18px 16px;
+}
+
+.aetheris-cc-card.is-collapsed .aetheris-cc-card-body {
+	display: none;
+}
+
+.aetheris-cc-card.is-collapsed .aetheris-cc-card-head {
+	border-bottom: none;
 }
 
 .aetheris-cc-card-title {
-	margin: 0 0 8px !important;
+	margin: 0 !important;
 	font-size: 0.85rem !important;
 	text-transform: uppercase;
 	letter-spacing: 0.08em;
 	color: #00d2ff !important;
+	font-weight: 700 !important;
 }
 
 .aetheris-cc-hint {

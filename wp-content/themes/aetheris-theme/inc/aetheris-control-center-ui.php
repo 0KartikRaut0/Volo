@@ -15,17 +15,104 @@ function aetheris_cc_admin_ui_assets( $hook ) {
 		'aetheris-cc-ui',
 		get_template_directory_uri() . '/css/control-center-ui.css',
 		array(),
-		'3.8.3'
+		'3.9.0'
 	);
 	wp_enqueue_script(
 		'aetheris-cc-ui',
 		get_template_directory_uri() . '/js/control-center-tabs.js',
 		array( 'jquery' ),
-		'3.8.3',
+		'3.9.0',
 		true
+	);
+	wp_localize_script(
+		'aetheris-cc-ui',
+		'aetherisCc',
+		array(
+			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+			'nonce'   => wp_create_nonce( 'aetheris_cc_settings-options' ),
+		)
 	);
 }
 add_action( 'admin_enqueue_scripts', 'aetheris_cc_admin_ui_assets', 15 );
+
+/**
+ * Auto-save Control Center options (same group as options.php).
+ */
+function aetheris_cc_ajax_autosave() {
+	check_ajax_referer( 'aetheris_cc_settings-options' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Forbidden.', 'aetheris' ) ), 403 );
+	}
+
+	$option_page = isset( $_POST['option_page'] ) ? sanitize_key( wp_unslash( $_POST['option_page'] ) ) : '';
+	if ( 'aetheris_cc_settings' !== $option_page ) {
+		wp_send_json_error( array( 'message' => __( 'Invalid settings group.', 'aetheris' ) ), 400 );
+	}
+
+	$option_names = aetheris_cc_get_option_names_for_group( $option_page );
+	if ( empty( $option_names ) ) {
+		wp_send_json_error( array( 'message' => __( 'No registered options.', 'aetheris' ) ), 400 );
+	}
+
+	$registered = get_registered_settings();
+	$count      = 0;
+
+	foreach ( $option_names as $option ) {
+		$option = trim( (string) $option );
+		if ( '' === $option || ! isset( $registered[ $option ] ) ) {
+			continue;
+		}
+		if ( ! array_key_exists( $option, $_POST ) ) {
+			continue;
+		}
+
+		$value = wp_unslash( $_POST[ $option ] );
+		if ( ! is_array( $value ) ) {
+			$value = trim( (string) $value );
+		}
+
+		$args = $registered[ $option ];
+		if ( ! empty( $args['sanitize_callback'] ) && is_callable( $args['sanitize_callback'] ) ) {
+			$value = call_user_func( $args['sanitize_callback'], $value );
+		}
+
+		update_option( $option, $value );
+		++$count;
+	}
+
+	wp_send_json_success(
+		array(
+			'updated' => $count,
+			'time'    => time(),
+		)
+	);
+}
+add_action( 'wp_ajax_aetheris_cc_autosave', 'aetheris_cc_ajax_autosave' );
+
+/**
+ * Option keys registered to a Control Center settings group.
+ *
+ * @param string $option_page Settings group id.
+ * @return string[]
+ */
+function aetheris_cc_get_option_names_for_group( $option_page ) {
+	global $allowed_options, $new_allowed_options;
+
+	if ( ! empty( $allowed_options[ $option_page ] ) && is_array( $allowed_options[ $option_page ] ) ) {
+		return array_values( $allowed_options[ $option_page ] );
+	}
+	if ( ! empty( $new_allowed_options[ $option_page ] ) && is_array( $new_allowed_options[ $option_page ] ) ) {
+		return array_values( $new_allowed_options[ $option_page ] );
+	}
+
+	$names = array();
+	foreach ( get_registered_settings() as $name => $args ) {
+		if ( isset( $args['group'] ) && $option_page === $args['group'] ) {
+			$names[] = $name;
+		}
+	}
+	return $names;
+}
 
 /**
  * Full Control Center page.
@@ -54,7 +141,6 @@ function aetheris_cc_render_dashboard() {
 		$main_active = 'experience';
 	}
 
-	settings_errors( 'aetheris_cc_settings' );
 	?>
 	<div class="wrap aetheris-cc-wrap">
 		<header class="aetheris-cc-header">
@@ -62,12 +148,18 @@ function aetheris_cc_render_dashboard() {
 			<p class="aetheris-cc-tagline">Globals (social, video, branding) live here. Page text and images live in <strong>Pages</strong> and <strong>Portfolio Projects</strong> in the block editor.</p>
 		</header>
 
-		<form method="post" action="options.php" class="aetheris-cc-form">
+		<form class="aetheris-cc-form" id="aetheris-cc-form" method="post" action="#" novalidate>
 			<?php settings_fields( 'aetheris_cc_settings' ); ?>
 
-			<div class="aetheris-cc-save-hint">
-				<span>Changes are not live until you save.</span>
-				<?php submit_button( 'Save all settings', 'primary', 'submit', false ); ?>
+			<div class="aetheris-cc-toolbar" id="aetheris-cc-toolbar">
+				<div class="aetheris-cc-autosave" id="aetheris-cc-autosave" role="status" aria-live="polite">
+					<span class="aetheris-cc-autosave__dot" aria-hidden="true"></span>
+					<span class="aetheris-cc-autosave__text">All changes saved</span>
+				</div>
+				<div class="aetheris-cc-collapse-actions">
+					<button type="button" class="button button-secondary" id="aetheris-cc-expand-all">Expand all</button>
+					<button type="button" class="button button-secondary" id="aetheris-cc-collapse-all">Collapse all</button>
+				</div>
 			</div>
 
 			<div class="aetheris-cc-carousel aetheris-cc-carousel--main" id="aetheris-control-top" data-group="main" data-url-param="cc_tab" data-active="<?php echo esc_attr( $main_active ); ?>">
@@ -102,10 +194,6 @@ function aetheris_cc_render_dashboard() {
 						<?php aetheris_cc_render_appearance_hub(); ?>
 					</div>
 				</div>
-			</div>
-
-			<div class="aetheris-cc-save-footer">
-				<?php submit_button( 'Save all settings', 'primary large', 'submit', false ); ?>
 			</div>
 		</form>
 	</div>
@@ -172,7 +260,7 @@ function aetheris_cc_render_ai_panel() {
 	<?php if ( ! $has_key ) : ?>
 		<div class="aetheris-cc-callout aetheris-cc-callout--warn">No API key saved yet. Add one below to enable Gemini-powered answers.</div>
 	<?php else : ?>
-		<div class="aetheris-cc-callout">API key is saved. Paste a new key to replace it, or clear the field and save to remove it.</div>
+		<div class="aetheris-cc-callout">API key is stored. Paste a new key to replace it, or clear the field — it updates automatically.</div>
 	<?php endif; ?>
 
 	<?php aetheris_cc_card_open( 'Google Gemini API key', 'Get a key from Google AI Studio. It stays in your WordPress database, not in the theme files.' ); ?>
@@ -224,7 +312,7 @@ function aetheris_cc_render_appearance_hub() {
 		$active = 'header';
 	}
 	?>
-	<p class="aetheris-cc-panel-lead">Three related areas — choose one. Use sub-tabs below; settings still save with <strong>Save all settings</strong>.</p>
+	<p class="aetheris-cc-panel-lead">Three related areas — choose one. Changes on this page save automatically.</p>
 
 	<div class="aetheris-cc-carousel aetheris-cc-carousel--nested" id="aetheris-site-appearance" data-group="appearance" data-url-param="appearance_tab" data-active="<?php echo esc_attr( $active ); ?>">
 		<div class="aetheris-cc-tabnav aetheris-cc-tabnav--sub" role="tablist" aria-label="Site appearance">
@@ -260,13 +348,22 @@ function aetheris_cc_render_appearance_hub() {
  * @param string $hint Optional helper text.
  */
 function aetheris_cc_card_open( $title, $hint = '' ) {
-	echo '<div class="aetheris-cc-card"><h3 class="aetheris-cc-card-title">' . esc_html( $title ) . '</h3>';
+	$slug = sanitize_title( $title );
+	$id   = 'aetheris-cc-card-' . $slug;
+	echo '<div class="aetheris-cc-card is-expanded" data-cc-card id="' . esc_attr( $id ) . '">';
+	echo '<div class="aetheris-cc-card-head">';
+	echo '<button type="button" class="aetheris-cc-card-toggle" aria-expanded="true" aria-controls="' . esc_attr( $id ) . '-body">';
+	echo '<span class="aetheris-cc-card-chevron" aria-hidden="true"></span>';
+	echo '<span class="aetheris-cc-card-title">' . esc_html( $title ) . '</span>';
+	echo '</button>';
+	echo '</div>';
+	echo '<div class="aetheris-cc-card-body" id="' . esc_attr( $id ) . '-body">';
 	if ( $hint ) {
-		echo '<p class="aetheris-cc-hint">' . esc_html( $hint ) . '</p>';
+		echo '<p class="aetheris-cc-hint">' . wp_kses_post( $hint ) . '</p>';
 	}
 	echo '<table class="form-table aetheris-cc-table">';
 }
 
 function aetheris_cc_card_close() {
-	echo '</table></div>';
+	echo '</table></div></div>';
 }

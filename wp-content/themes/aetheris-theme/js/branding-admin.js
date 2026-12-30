@@ -16,6 +16,7 @@
 			$('#aetheris-branding-logo-preview').html(
 				'<img src="' + url + '" alt="" style="max-height:48px;border-radius:8px;" />'
 			);
+			$('#aetheris-branding-logo-id').trigger('change');
 		});
 		frame.open();
 	});
@@ -24,5 +25,6 @@
 		e.preventDefault();
 		$('#aetheris-branding-logo-id').val('0');
 		$('#aetheris-branding-logo-preview').empty();
+		$('#aetheris-branding-logo-id').trigger('change');
 	});
 })(jQuery);

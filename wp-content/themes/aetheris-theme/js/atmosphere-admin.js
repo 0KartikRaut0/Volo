@@ -17,6 +17,7 @@
 			$('#aetheris-atmosphere-company-preview').html(
 				'<img src="' + url + '" alt="" style="max-height:80px;border-radius:8px;" />'
 			);
+			$('#aetheris-atmosphere-company-id').trigger('change');
 		});
 		frame.open();
 	});
@@ -25,5 +26,6 @@
 		e.preventDefault();
 		$('#aetheris-atmosphere-company-id').val('0');
 		$('#aetheris-atmosphere-company-preview').empty();
+		$('#aetheris-atmosphere-company-id').trigger('change');
 	});
 })(jQuery);

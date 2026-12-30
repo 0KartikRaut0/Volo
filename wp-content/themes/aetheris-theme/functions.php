@@ -120,10 +120,10 @@ function aetheris_prepare_primary_nav_html( $html ) {
 		return $html;
 	}
 
-	if ( strpos( $html, 'id="aetheris-primary-navigation"' ) === false ) {
+	if ( strpos( $html, 'id="aetheris-primary-navigation"' ) === false && preg_match( '/<nav\b[^>]*\bclass="[^"]*\baetheris-nav\b/i', $html ) ) {
 		$html = preg_replace(
-			'/<nav(\s+class="aetheris-nav")/i',
-			'<nav id="aetheris-primary-navigation"$1',
+			'/<nav\b/i',
+			'<nav id="aetheris-primary-navigation"',
 			$html,
 			1
 		);
@@ -134,12 +134,12 @@ function aetheris_prepare_primary_nav_html( $html ) {
 
 function aetheris_scripts() {
     wp_enqueue_style('aetheris-fonts', 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;700&family=JetBrains+Mono&display=swap', array(), null);
-    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.4');
+    wp_enqueue_style('aetheris-style', get_stylesheet_uri(), array(), '4.0.5');
     wp_enqueue_style(
         'aetheris-mobile',
         get_template_directory_uri() . '/css/mobile.css',
         array( 'aetheris-style' ),
-        '1.4.0'
+        '1.5.0'
     );
 
     wp_enqueue_script('gsap', 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js', array(), null, true);
@@ -150,7 +150,7 @@ function aetheris_scripts() {
         'aetheris-mobile-nav',
         get_template_directory_uri() . '/js/mobile-nav.js',
         array(),
-        '1.2.0',
+        '1.3.0',
         true
     );
     
@@ -227,6 +227,61 @@ add_shortcode( 'aetheris_header_bar', 'aetheris_header_bar_shortcode' );
 add_shortcode( 'aetheris_menu', 'aetheris_menu_shortcode' );
 add_shortcode( 'aetheris_menu_toggle', 'aetheris_menu_toggle_shortcode' );
 add_shortcode( 'aetheris_menu_nav', 'aetheris_menu_nav_shortcode' );
+
+/**
+ * Correct header markup on the live site when the saved template part is outdated
+ * (Site Editor often has no “Reset” — only Edit / Duplicate).
+ */
+function aetheris_get_header_template_inner_html() {
+	$bar = do_shortcode( '[aetheris_header_bar]' );
+	$nav = do_shortcode( '[aetheris_menu_nav]' );
+	return $bar . $nav;
+}
+
+/**
+ * @param string $html Header element HTML or fragment.
+ */
+function aetheris_normalize_header_html( $html ) {
+	if ( ! is_string( $html ) || '' === $html || strpos( $html, 'aetheris-header' ) === false ) {
+		return $html;
+	}
+	if ( strpos( $html, 'aetheris-header-bar' ) !== false && strpos( $html, 'aetheris-header-nav' ) !== false ) {
+		return aetheris_prepare_primary_nav_html( $html );
+	}
+
+	$inner = aetheris_get_header_template_inner_html();
+
+	if ( preg_match( '/(<header[^>]*class="[^"]*aetheris-header[^"]*"[^>]*>)[\s\S]*(<\/header>)/i', $html, $m ) ) {
+		return aetheris_prepare_primary_nav_html( $m[1] . $inner . $m[2] );
+	}
+
+	return aetheris_prepare_primary_nav_html( '<header class="wp-block-group aetheris-header glass">' . $inner . '</header>' );
+}
+
+/**
+ * @param string $block_content Rendered block.
+ * @param array  $block         Block data.
+ */
+function aetheris_render_block_normalize_header( $block_content, $block ) {
+	if ( ! is_array( $block ) ) {
+		return $block_content;
+	}
+
+	$name = $block['blockName'] ?? '';
+	if ( 'core/template-part' === $name && ( $block['attrs']['slug'] ?? '' ) === 'header' ) {
+		return aetheris_normalize_header_html( $block_content );
+	}
+
+	if ( 'core/group' === $name && ( $block['attrs']['tagName'] ?? '' ) === 'header' ) {
+		$class = $block['attrs']['className'] ?? '';
+		if ( strpos( $class, 'aetheris-header' ) !== false ) {
+			return aetheris_normalize_header_html( $block_content );
+		}
+	}
+
+	return $block_content;
+}
+add_filter( 'render_block', 'aetheris_render_block_normalize_header', 9, 2 );
 
 /**
  * Site footer — copyright + legal links.

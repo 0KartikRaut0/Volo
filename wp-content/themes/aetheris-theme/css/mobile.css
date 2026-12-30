@@ -4,7 +4,11 @@
 
 @media (max-width: 900px) {
 	:root {
-		--aetheris-header-clear: 52px;
+		--aetheris-header-clear: 48px;
+	}
+
+	.aetheris-main {
+		padding-top: calc(10px + var(--aetheris-header-clear)) !important;
 	}
 
 	html {
@@ -62,8 +66,9 @@
 		width: auto !important;
 		max-width: none !important;
 		transform: none !important;
-		padding: 4px 10px 4px 12px !important;
+		padding: 5px 10px 5px 12px !important;
 		border-radius: 16px !important;
+		min-height: 0 !important;
 		display: flex !important;
 		flex-direction: column !important;
 		flex-wrap: nowrap !important;
@@ -94,6 +99,12 @@
 		padding: 0 !important;
 	}
 
+	.aetheris-header.is-layout-flex,
+	.aetheris-header.is-layout-constrained,
+	.aetheris-header.wp-block-group {
+		gap: 0 !important;
+	}
+
 	.aetheris-header-bar {
 		display: flex;
 		align-items: center;
@@ -101,7 +112,12 @@
 		gap: 8px;
 		width: 100%;
 		min-width: 0;
-		min-height: 44px;
+		min-height: 38px;
+	}
+
+	.aetheris-header .aetheris-brand-tagline,
+	.aetheris-header .wp-block-site-tagline {
+		display: none !important;
 	}
 
 	/* Legacy headers: brand + menu shortcode without header-bar wrapper */

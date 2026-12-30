@@ -794,12 +794,44 @@ body.aetheris-nav-open {
     opacity: 0.85;
 }
 
-.card-video .aetheris-video-embed,
-.aetheris-social-widget--video .aetheris-video-embed {
+#home-showreel .card-video,
+.home-video-block .card-video {
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+}
+
+#home-showreel .aetheris-video-embed,
+.home-video-block .aetheris-video-embed {
     pointer-events: auto;
     touch-action: manipulation;
     isolation: isolate;
     z-index: 2;
+}
+
+.card-cta--stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 12px 0 0;
+}
+
+.aetheris-social-widget--video {
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 22px !important;
+}
+
+.aetheris-social-widget--video .card-cta--stack a {
+    display: inline-block;
+}
+
+.aetheris-header > .wp-block-html,
+.aetheris-header > .wp-block-shortcode {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-width: 0;
 }
 
 .video-caption {

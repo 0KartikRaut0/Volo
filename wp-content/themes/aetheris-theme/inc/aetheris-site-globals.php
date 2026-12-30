@@ -213,7 +213,20 @@ function aetheris_showreel_player_html( $args = array() ) {
 			}
 			return aetheris_showreel_external_watch_link( $url, $class );
 		}
-		$embed = 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $video_id ) . '?rel=0&modestbranding=1&playsinline=1';
+		$origin = home_url( '/', 'https' );
+		if ( is_ssl() ) {
+			$origin = set_url_scheme( $origin, 'https' );
+		}
+		$embed = 'https://www.youtube.com/embed/' . rawurlencode( $video_id );
+		$embed = add_query_arg(
+			array(
+				'rel'           => 0,
+				'modestbranding' => 1,
+				'playsinline'   => 1,
+				'origin'        => $origin,
+			),
+			$embed
+		);
 		return aetheris_showreel_youtube_iframe_html( $embed, $class );
 	}
 
@@ -268,32 +281,84 @@ function aetheris_replace_showreel_players_in_content( $content, $player ) {
 		return $content;
 	}
 
+	$inject = static function ( $matches ) use ( $player ) {
+		return $matches[1] . $player . $matches[2];
+	};
+
+	if ( strpos( $content, 'home-showreel' ) !== false ) {
+		$content = preg_replace_callback(
+			'/(<section[^>]*\bid=["\']home-showreel["\'][^>]*>[\s\S]*?<div class="card card-video[^"]*">)\s*[\s\S]*?(\s*<p class="video-caption">)/i',
+			$inject,
+			$content,
+			1
+		);
+	}
+
+	$content = preg_replace_callback(
+		'/(<section[^>]*class="[^"]*home-video-block[^"]*"[^>]*>[\s\S]*?<div class="card card-video[^"]*">)\s*[\s\S]*?(\s*<p class="video-caption">)/i',
+		$inject,
+		$content
+	);
+
 	$content = preg_replace(
-		'/<video[^>]*\bhome-demo-video\b[^>]*>.*?<\/video>/is',
+		'/<div class="aetheris-video-embed">\s*<iframe class="[^"]*aetheris-video-embed__iframe[^"]*"[^>]*>\s*<\/iframe>\s*<\/div>/is',
 		$player,
 		$content
 	);
 
 	$content = preg_replace(
-		'/<div class="aetheris-video-embed[^"]*">\s*<iframe[^>]*>.*?<\/iframe>\s*<\/div>/is',
+		'/<video[^>]*\bhome-demo-video\b[^>]*>[\s\S]*?<\/video>/is',
 		$player,
 		$content
 	);
 
 	$content = preg_replace(
-		'/<div class="aetheris-video-embed[^"]*">.*?<\/div>/is',
-		$player,
-		$content
-	);
-
-	$content = preg_replace(
-		'/<figure class="wp-block-video[^"]*">\s*<video[^>]*>.*?<\/video>\s*<\/figure>/is',
+		'/<figure class="wp-block-video[^"]*">\s*<video[^>]*>[\s\S]*?<\/video>\s*<\/figure>/is',
 		$player,
 		$content
 	);
 
 	return $content;
 }
+
+/**
+ * @param string $html Raw HTML fragment.
+ */
+function aetheris_apply_showreel_player_to_html( $html ) {
+	if ( ! is_string( $html ) || '' === $html ) {
+		return $html;
+	}
+	$marker = strpos( $html, 'home-demo-video' ) !== false
+		|| strpos( $html, 'aetheris-video-embed' ) !== false
+		|| strpos( $html, 'home-showreel' ) !== false
+		|| strpos( $html, 'card-video' ) !== false;
+	if ( ! $marker ) {
+		return $html;
+	}
+	$poster = '';
+	if ( function_exists( 'aetheris_demo_image_url' ) ) {
+		$poster = aetheris_demo_image_url( 'ai_dashboard' );
+	}
+	$player = aetheris_showreel_player_html( array( 'poster' => $poster ) );
+	if ( '' === $player ) {
+		return $html;
+	}
+	return aetheris_replace_showreel_players_in_content( $html, $player );
+}
+
+/**
+ * HTML blocks on the Home page bypass some content filters; patch at render time.
+ *
+ * @param string $block_content Block output.
+ * @param array  $block         Block data.
+ */
+function aetheris_render_block_showreel( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/html' ) {
+		return $block_content;
+	}
+	return aetheris_apply_showreel_player_to_html( $block_content );
+}
+add_filter( 'render_block', 'aetheris_render_block_showreel', 12, 2 );
 
 /**
  * Public showreel URL (Home + Software video blocks).
@@ -373,24 +438,7 @@ add_shortcode( 'aetheris_showreel', 'aetheris_shortcode_showreel' );
  * @param string $content Post content.
  */
 function aetheris_filter_showreel_in_content( $content ) {
-	$has_marker = strpos( $content, 'home-demo-video' ) !== false
-		|| strpos( $content, 'aetheris-video-embed' ) !== false
-		|| strpos( $content, 'home-showreel' ) !== false
-		|| strpos( $content, 'card-video' ) !== false;
-	if ( ! $has_marker ) {
-		return $content;
-	}
-
-	$poster = '';
-	if ( function_exists( 'aetheris_demo_image_url' ) ) {
-		$poster = aetheris_demo_image_url( 'ai_dashboard' );
-	}
-	$player = aetheris_showreel_player_html( array( 'poster' => $poster ) );
-	if ( '' === $player ) {
-		return $content;
-	}
-
-	return aetheris_replace_showreel_players_in_content( $content, $player );
+	return aetheris_apply_showreel_player_to_html( $content );
 }
 add_filter( 'the_content', 'aetheris_filter_showreel_in_content', 25 );
 

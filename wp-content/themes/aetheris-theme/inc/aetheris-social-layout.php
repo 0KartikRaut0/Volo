@@ -166,23 +166,12 @@ function aetheris_social_presence_html( $context = 'home' ) {
 				<p>Channels · edit URLs in <strong>Aetheris Control → Site content &amp; links</strong></p>
 			</div>
 			<?php if ( $youtube ) : ?>
-			<div class="card card-media card-span-8 aetheris-social-widget aetheris-social-widget--video">
-				<?php
-				$social_player = function_exists( 'aetheris_showreel_player_html' )
-					? aetheris_showreel_player_html( array( 'class' => 'home-demo-video aetheris-social-video' ) )
-					: '';
-				if ( $social_player ) {
-					echo $social_player; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-				} else {
-					?>
-					<a class="social-video-placeholder glass" href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">
-						<span class="social-video-play" aria-hidden="true">▶</span>
-						<span>YouTube — &ldquo;Ship log: mosaic home layouts&rdquo;</span>
-					</a>
-					<?php
-				}
-				?>
-				<p class="card-cta">
+			<div class="card card-outline card-span-8 aetheris-social-widget aetheris-social-widget--video">
+				<p class="social-widget-kicker">YouTube</p>
+				<p class="social-widget-quote">&ldquo;Ship log: mosaic home layouts&rdquo;</p>
+				<p class="social-widget-meta">Watch the showreel above, then subscribe for more.</p>
+				<p class="card-cta card-cta--stack">
+					<a href="#home-showreel">Watch showreel ↑</a>
 					<a href="<?php echo esc_url( $youtube['url'] ); ?>" target="_blank" rel="noopener noreferrer">Subscribe on YouTube →</a>
 				</p>
 			</div>
@@ -225,4 +214,27 @@ function aetheris_filter_social_in_content( $content ) {
 
 	return $content;
 }
+
+/**
+ * @param string $content HTML fragment.
+ */
+function aetheris_apply_social_to_html( $content ) {
+	return aetheris_filter_social_in_content( $content );
+}
+
+/**
+ * @param string $block_content Block HTML.
+ * @param array  $block         Block.
+ */
+function aetheris_render_block_social( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/html' ) {
+		return $block_content;
+	}
+	if ( strpos( $block_content, 'aetheris-social' ) === false ) {
+		return $block_content;
+	}
+	return aetheris_apply_social_to_html( $block_content );
+}
+
 add_filter( 'the_content', 'aetheris_filter_social_in_content', 26 );
+add_filter( 'render_block', 'aetheris_render_block_social', 13, 2 );

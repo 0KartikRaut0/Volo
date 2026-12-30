@@ -1,7 +1,7 @@
 (function () {
 	"use strict";
 
-	var KEY = "aetheris_ad_dismissed";
+	var KEY = "aetheris_house_dismissed";
 
 	function readDismissed() {
 		try {
@@ -22,8 +22,8 @@
 
 	function applyDismissed() {
 		var dismissed = readDismissed();
-		document.querySelectorAll("[data-aetheris-ad]").forEach(function (el) {
-			var id = el.getAttribute("data-aetheris-ad");
+		document.querySelectorAll("[data-aetheris-house]").forEach(function (el) {
+			var id = el.getAttribute("data-aetheris-house");
 			if (id && dismissed[id]) {
 				el.classList.add("is-hidden");
 			}
@@ -31,12 +31,12 @@
 	}
 
 	document.addEventListener("click", function (ev) {
-		var btn = ev.target.closest("[data-dismiss-ad]");
+		var btn = ev.target.closest("[data-dismiss-house]");
 		if (!btn) {
 			return;
 		}
-		var id = btn.getAttribute("data-dismiss-ad");
-		var root = btn.closest("[data-aetheris-ad]");
+		var id = btn.getAttribute("data-dismiss-house");
+		var root = btn.closest("[data-aetheris-house]");
 		if (root) {
 			root.classList.add("is-hidden");
 		}
